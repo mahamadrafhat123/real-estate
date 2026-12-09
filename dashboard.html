@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | بەڕێوەبردنی عقاراتی شوشەیی VIP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+
+            --color-props: #10b981;
+            --color-search: #00d2ff;
+            --color-submit: #14b8a6;
+            --color-custom: #a855f7;
+            --color-admin: #f43f5e;
+            --color-contract: #eab308;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(0, 210, 255, 0.18) 0px, transparent 45%),
+                radial-gradient(at 90% 15%, rgba(168, 85, 247, 0.18) 0px, transparent 45%),
+                radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.13) 0px, transparent 50%),
+                radial-gradient(at 85% 90%, rgba(244, 63, 94, 0.22) 0px, transparent 45%);
+            background-attachment: fixed;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); border-radius: 22px;
+        }
+
+        .login-gate {
+            position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
+            padding: 20px; background: radial-gradient(circle at center, rgba(244, 63, 94, 0.12) 0%, #0b1120 70%);
+        }
+        .login-card { width: 100%; max-width: 430px; padding: 34px 28px; border-top: 4px solid var(--color-admin); text-align: center; }
+        .login-logo {
+            width: 74px; height: 74px; margin: 0 auto 16px; border-radius: 22px;
+            background: linear-gradient(145deg, rgba(244, 63, 94, 0.22), rgba(0, 210, 255, 0.18));
+            border: 1.5px solid rgba(255, 255, 255, 0.24); display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--color-admin);
+        }
+
+        .dash-shell { max-width: 1400px; margin: 0 auto; padding: 22px 20px 60px; display: none; }
+        .dash-shell.unlocked { display: block; }
+
+        .dash-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 14px; padding: 18px 26px; margin-bottom: 24px; border-top: 4px solid var(--color-admin);
+        }
+        .dash-brand { display: flex; align-items: center; gap: 14px; }
+        .dash-brand-icon {
+            width: 50px; height: 50px; border-radius: 15px;
+            background: linear-gradient(145deg, rgba(0, 210, 255, 0.18), rgba(16, 185, 129, 0.22));
+            border: 1px solid rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center;
+        }
+        .dash-brand h1 { font-size: 1.35rem; font-weight: 800; }
+        .dash-brand p { font-size: 0.82rem; color: #94a3b8; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        .phone-chip-hdr {
+            padding: 8px 14px; border-radius: 12px; background: rgba(0, 210, 255, 0.12);
+            border: 1px solid rgba(0, 210, 255, 0.35); color: #7dd3fc; font-weight: 800;
+            font-size: 0.85rem; direction: ltr; display: inline-flex; align-items: center; gap: 7px;
+        }
+
+        .btn-hdr {
+            padding: 9px 16px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+            cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+            border: 1px solid transparent; transition: 0.3s;
+        }
+        .btn-view-site { background: rgba(16, 185, 129, 0.15); border-color: var(--color-props); color: #34d399; }
+        .btn-view-site:hover { background: var(--color-props); color: #0b1120; }
+        .btn-logout { background: #f43f5e; color: #ffffff; }
+
+        .dash-container {
+            padding: 28px; border-top: 4px solid var(--color-admin); border-right: 4px solid var(--color-admin);
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.08) 0%, rgba(255,255,255,0.03) 100%);
+        }
+
+        .dash-tabs-bar {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; padding: 8px;
+            border-radius: 16px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dash-tab-btn {
+            flex: 1; min-width: 155px; padding: 11px 16px; border-radius: 12px; border: 1px solid transparent;
+            background: transparent; color: #cbd5e1; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .dash-tab-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+        .dash-tab-btn.active {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.28), rgba(244, 63, 94, 0.12));
+            border-color: var(--color-admin); color: #ffffff; box-shadow: 0 6px 18px rgba(244, 63, 94, 0.22);
+        }
+        .dash-tab-badge { background: rgba(244, 63, 94, 0.9); color: #fff; font-size: 0.72rem; padding: 2px 7px; border-radius: 12px; }
+
+        .dash-pane { display: none; animation: fadeInPane 0.4s ease; }
+        .dash-pane.active { display: block; }
+        @keyframes fadeInPane { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+        .month-filter-bar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+            padding: 16px 20px; border-radius: 16px; background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 22px;
+        }
+        .month-picker-input {
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(244, 63, 94, 0.5);
+            color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 700; outline: none; cursor: pointer; color-scheme: dark;
+        }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 18px; margin-bottom: 24px; }
+        .kpi-card { padding: 20px; border-radius: 18px; background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255, 255, 255, 0.14); transition: 0.3s; }
+        .kpi-card:hover { transform: translateY(-4px); }
+        .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .kpi-icon-box { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .kpi-value { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+        .kpi-label { font-size: 0.88rem; color: #cbd5e1; margin-top: 6px; font-weight: 600; }
+        .kpi-sub { font-size: 0.78rem; color: #94a3b8; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+        .analytics-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; margin-bottom: 20px; }
+        .chart-card { padding: 20px; border-radius: 18px; background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(255, 255, 255, 0.12); }
+        .chart-bars-area {
+            display: flex; align-items: flex-end; justify-content: space-around; height: 200px;
+            padding: 20px 10px 8px; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-top: 14px;
+        }
+        .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+        .bar-pair { display: flex; align-items: flex-end; gap: 5px; height: 145px; width: 100%; justify-content: center; }
+        .bar-item { width: 18px; border-radius: 6px 6px 2px 2px; position: relative; transition: height 0.65s ease; min-height: 6px; }
+        .bar-item span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 0.72rem; font-weight: 700; color: #e2e8f0; }
+        .bar-sold { background: linear-gradient(180deg, #10b981, rgba(16, 185, 129, 0.35)); }
+        .bar-req  { background: linear-gradient(180deg, #00d2ff, rgba(0, 210, 255, 0.35)); }
+        .chart-month-lbl { margin-top: 8px; font-size: 0.74rem; color: #94a3b8; white-space: nowrap; }
+        .chart-legend { display: flex; gap: 18px; justify-content: center; margin-top: 14px; font-size: 0.82rem; color: #cbd5e1; }
+        .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 6px; }
+
+        .admin-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 25px; }
+        .admin-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+        .grid-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .full-width { grid-column: 1 / -1; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+        .input-group label { font-size: 0.85rem; color: #cbd5e1; font-weight: 600; }
+
+        .glass-input {
+            width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 0.9rem; outline: none; transition: 0.3s;
+        }
+        .glass-input:focus { border-color: var(--color-admin); box-shadow: 0 0 12px rgba(244, 63, 94, 0.25); }
+
+        .btn-submit {
+            grid-column: 1 / -1; width: 100%; padding: 13px; border-radius: 12px; border: none;
+            background: linear-gradient(45deg, #f43f5e, #e11d48); color: #fff; font-size: 0.98rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-submit:hover { opacity: 0.92; transform: translateY(-2px); }
+        .btn-submit-gold { background: linear-gradient(45deg, #eab308, #ca8a04); color: #0f172a; }
+
+        .admin-table-wrap {
+            overflow-x: auto; background: rgba(15, 23, 42, 0.65); border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.1); margin-bottom: 22px;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th, td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.84rem; vertical-align: middle; }
+        th { background: rgba(244, 63, 94, 0.15); color: #fda4af; white-space: nowrap; }
+
+        .mini-meta-line { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+        .mini-meta-chip {
+            font-size: 0.7rem; padding: 2px 7px; border-radius: 6px;
+            background: rgba(255,255,255,0.07); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .req-thumbs-cell {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .req-thumb-img {
+            width: 52px; height: 40px; border-radius: 8px; object-fit: cover;
+            border: 1.5px solid rgba(20, 184, 166, 0.6); cursor: zoom-in; transition: 0.25s;
+        }
+        .req-thumb-img:hover { transform: scale(1.08); border-color: #38bdf8; }
+
+        .status-pill { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+        .st-available { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .st-reserved  { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .st-sold      { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+
+        .btn-action-sm {
+            padding: 5px 8px; border-radius: 7px; cursor: pointer; font-size: 0.76rem;
+            border: 1px solid transparent; margin-left: 3px; font-weight: 600; white-space: nowrap; text-decoration: none; display: inline-block;
+        }
+        .btn-mark-sold { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+        .btn-mark-res  { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: #f59e0b; }
+        .btn-contract  { background: rgba(234, 179, 8, 0.2); color: #fde047; border-color: #eab308; }
+        .btn-edit      { background: rgba(0, 210, 255, 0.15); color: #38bdf8; border-color: #38bdf8; }
+        .btn-delete    { background: rgba(244, 63, 94, 0.15); color: #f43f5e; border-color: #f43f5e; }
+        .btn-approve   { background: rgba(16, 185, 129, 0.2); color: #10b981; border-color: #10b981; }
+        .btn-gallery   { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border-color: #a855f7; }
+
+        .contract-creator-box {
+            padding: 25px; border-radius: 18px; background: rgba(234, 179, 8, 0.08);
+            border: 2px solid var(--color-contract); margin-bottom: 24px;
+        }
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+            padding-bottom: 12px; border-bottom: 1px solid rgba(234, 179, 8, 0.3); flex-wrap: wrap; gap: 10px;
+        }
+        .badge-color { padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; }
+
+        .settings-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+
+        /* مۆداڵی بینینی وێنە بارکراوەکانی بەشی سپاردن */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(5, 10, 24, 0.86); backdrop-filter: blur(14px);
+            display: none; justify-content: center; align-items: center; z-index: 950; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .req-preview-card {
+            width: 100%; max-width: 760px; padding: 26px; position: relative;
+            border-top: 4px solid var(--color-submit); max-height: 90vh; overflow-y: auto;
+        }
+        .close-modal {
+            position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.12);
+            border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+        }
+        .req-gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0;
+        }
+        .req-gallery-grid img {
+            width: 100%; height: 210px; object-fit: cover; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        #printableContractArea { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+            #printableContractArea, #printableContractArea * { visibility: visible; }
+            #printableContractArea {
+                display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+                padding: 25px; color: #000; background: #fff; border: 3px double #000;
+            }
+            .print-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
+            .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; border: 1px solid #000; padding: 15px; border-radius: 8px; }
+            .print-clauses { line-height: 1.9; font-size: 0.95rem; margin-bottom: 30px; border: 1px solid #000; padding: 15px; border-radius: 8px; }
+            .print-signatures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px dashed #000; }
+        }
+
+        @media (max-width: 960px) {
+            .admin-grid, .analytics-split, .settings-grid { grid-template-columns: 1fr; }
+            .dash-container { padding: 18px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشەی چوونەژوورەوە -->
+    <div id="loginGate" class="login-gate">
+        <div class="glass-panel login-card">
+            <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
+            <h2 style="margin-bottom:6px;">Dashboard — بەشی بەڕێوەبەر</h2>
+            <p style="font-size:0.88rem; color:#94a3b8; margin-bottom:22px;">بۆ چوونەژوورەوە وشەی نهێنی بنووسە (بنەڕەتی: 1234)</p>
+            <form onsubmit="verifyLogin(event)">
+                <div class="input-group" style="margin-bottom:16px;">
+                    <input type="password" id="loginPassInput" class="glass-input" placeholder="وشەی نهێنی..." required autofocus style="text-align:center; font-size:1.15rem; letter-spacing:3px;">
+                </div>
+                <p id="loginErrMsg" style="color:#f43f5e; font-size:0.85rem; margin-bottom:14px; display:none;">وشەی نهێنی هەڵەیە! دووبارە هەوڵبدەرەوە.</p>
+                <button type="submit" class="btn-submit"><i class="fa-solid fa-unlock-keyhole"></i> چوونە ناو Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ناوەڕۆکی Dashboard -->
+    <div id="dashShell" class="dash-shell">
+        <header class="glass-panel dash-header">
+            <div class="dash-brand">
+                <div class="dash-brand-icon">
+                    <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="dashGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#00d2ff"/>
+                                <stop offset="100%" stop-color="#10b981"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M8 29L32 10L56 29" stroke="url(#dashGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 25V53H48V25" stroke="url(#dashGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="26" y="34" width="12" height="19" rx="2.5" fill="url(#dashGrad)" fill-opacity="0.3" stroke="url(#dashGrad)" stroke-width="2.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Dashboard — عقاراتی شوشەیی VIP</h1>
+                    <p>ڕاپۆرتی مانگانە، بەڕێوەبردن، حجزکردنی سەردان، سپاردن بە وێنەوە و گرێبەست</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span class="phone-chip-hdr"><i class="fa-solid fa-phone"></i> 07517283166</span>
+                <a href="index.html" target="_blank" class="btn-hdr btn-view-site"><i class="fa-solid fa-up-right-from-square"></i> بینینی سایت</a>
+                <button onclick="logoutDashboard()" class="btn-hdr btn-logout"><i class="fa-solid fa-power-off"></i> قفڵکردنەوە</button>
+            </div>
+        </header>
+
+        <section class="glass-panel dash-container">
+            <div class="dash-tabs-bar">
+                <button class="dash-tab-btn active" onclick="switchDashTab('dash-analytics', this)">
+                    <i class="fa-solid fa-chart-line"></i> ڕاپۆرتی مانگانە
+                </button>
+                <button class="dash-tab-btn" onclick="switchDashTab('dash-manage', this)">
+                    <i class="fa-solid fa-building-user"></i> بەڕێوەبردنی خانووەکان
+                </button>
+                <button class="dash-tab-btn" onclick="switchDashTab('dash-requests', this)">
+                    <i class="fa-solid fa-inbox"></i> داواکاری و حجزەکان <span class="dash-tab-badge" id="totalReqTabBadge">0</span>
+                </button>
+                <button class="dash-tab-btn" onclick="switchDashTab('dash-contracts', this)">
+                    <i class="fa-solid fa-file-contract"></i> گرێبەست و ڕێکخستن
+                </button>
+            </div>
+
+            <!-- تابی ١: ڕاپۆرتی مانگانە -->
+            <div id="dash-analytics" class="dash-pane active">
+                <div class="month-filter-bar">
+                    <div>
+                        <h3 style="font-size:1.08rem; color:#f8fafc;">پوختەی فرۆشتن و داواکارییەکانی مانگ</h3>
+                        <p style="font-size:0.83rem; color:#94a3b8; margin-top:3px;">مانگێک هەڵبژێرە بۆ زانینی فرۆشتن، حجز و داواکاری هاتوو</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <label for="dashMonthPicker" style="font-size:0.88rem; color:#fda4af; font-weight:700;">مانگی دیاریکراو:</label>
+                        <input type="month" id="dashMonthPicker" class="month-picker-input" onchange="renderDashboardAnalytics()">
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card" style="border-top: 3px solid #10b981;">
+                        <div class="kpi-top">
+                            <span style="font-size:0.82rem; color:#34d399; font-weight:700;">فرۆشتنی ئەم مانگە</span>
+                            <div class="kpi-icon-box" style="background:rgba(16,185,129,0.18); color:#10b981;"><i class="fa-solid fa-house-circle-check"></i></div>
+                        </div>
+                        <div class="kpi-value" style="color:#10b981;" id="kpiSoldCount">0</div>
+                        <div class="kpi-label">خانووی فرۆشراو لەم مانگەدا</div>
+                        <div class="kpi-sub">بەهای فرۆشتن: <strong style="color:#fff;" id="kpiSoldVolume">$0</strong></div>
+                    </div>
+
+                    <div class="kpi-card" style="border-top: 3px solid #00d2ff;">
+                        <div class="kpi-top">
+                            <span style="font-size:0.82rem; color:#38bdf8; font-weight:700;">کۆی داواکاری و حجزەکان</span>
+                            <div class="kpi-icon-box" style="background:rgba(0,210,255,0.18); color:#00d2ff;"><i class="fa-solid fa-bell-concierge"></i></div>
+                        </div>
+                        <div class="kpi-value" style="color:#00d2ff;" id="kpiMonthRequests">0</div>
+                        <div class="kpi-label">داواکاری خانوو لەم مانگەدا</div>
+                        <div class="kpi-sub" id="kpiReqBreakdown">حجز: 0 | بودجە: 0 | وەتسئەپ: 0 | سپاردن: 0</div>
+                    </div>
+
+                    <div class="kpi-card" style="border-top: 3px solid #a855f7;">
+                        <div class="kpi-top">
+                            <span style="font-size:0.82rem; color:#d8b4fe; font-weight:700;">بەکرێدانی ئەم مانگە</span>
+                            <div class="kpi-icon-box" style="background:rgba(168,85,247,0.18); color:#a855f7;"><i class="fa-solid fa-key"></i></div>
+                        </div>
+                        <div class="kpi-value" style="color:#c084fc;" id="kpiRentedCount">0</div>
+                        <div class="kpi-label">موڵکی بەکرێدراو لەم مانگەدا</div>
+                        <div class="kpi-sub">کرێی مانگانە: <strong style="color:#fff;" id="kpiRentedVolume">$0</strong></div>
+                    </div>
+
+                    <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
+                        <div class="kpi-top">
+                            <span style="font-size:0.82rem; color:#fcd34d; font-weight:700;">موڵکە چالاکەکان</span>
+                            <div class="kpi-icon-box" style="background:rgba(245,158,11,0.18); color:#f59e0b;"><i class="fa-solid fa-city"></i></div>
+                        </div>
+                        <div class="kpi-value" style="color:#fbbf24;" id="kpiActiveCount">0</div>
+                        <div class="kpi-label">موڵکی بەردەست لە سایتدا</div>
+                        <div class="kpi-sub" id="kpiActiveBreakdown">بەردەست: 0 | حجزکراو: 0</div>
+                    </div>
+                </div>
+
+                <div class="analytics-split">
+                    <div class="chart-card">
+                        <h4 style="color:#f8fafc; font-size:0.98rem;"><i class="fa-solid fa-chart-column" style="color:#00d2ff;"></i> بەراوردی ٦ مانگی ڕابردوو</h4>
+                        <div class="chart-bars-area" id="sixMonthChart"></div>
+                        <div class="chart-legend">
+                            <span><i class="legend-dot" style="background:#10b981;"></i>فرۆشراو / بەکرێدراو</span>
+                            <span><i class="legend-dot" style="background:#00d2ff;"></i>کۆی داواکاری و حجز</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4 style="color:#34d399; font-size:0.98rem; margin-bottom:14px;"><i class="fa-solid fa-circle-check"></i> موڵکە فرۆشراو و بەکرێدراوەکانی ئەم مانگە</h4>
+                        <div class="admin-table-wrap" style="margin-bottom:0; max-height:240px; overflow-y:auto;">
+                            <table>
+                                <thead>
+                                    <tr><th>کۆد</th><th>ناونیشان</th><th>بەروار</th><th>نرخ</th></tr>
+                                </thead>
+                                <tbody id="monthlySoldTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تابی ٢: بەڕێوەبردنی خانووەکان -->
+            <div id="dash-manage" class="dash-pane">
+                <div class="admin-grid">
+                    <form id="addPropertyForm" class="admin-form" onsubmit="saveProperty(event)">
+                        <input type="hidden" id="editPropId">
+                        <div class="input-group full-width">
+                            <label id="formModeTitle" style="color:#fda4af; font-size:1rem;">➕ زیادکردنی عقاری نوێ</label>
+                            <input type="text" id="propTitle" class="glass-input" required placeholder="ناونیشانی عقار (نموونە: خانووی ٢٠٠م لە بەختیاری)">
+                        </div>
+
+                        <div class="input-group">
+                            <label>نرخ بە دۆلار ($) *</label>
+                            <input type="number" id="propPrice" class="glass-input" required placeholder="135000">
+                        </div>
+
+                        <div class="input-group">
+                            <label>شار *</label>
+                            <select id="propCity" class="glass-input">
+                                <option value="هەولێر">هەولێر</option>
+                                <option value="سلێمانی">سلێمانی</option>
+                                <option value="دهۆک">دهۆک</option>
+                                <option value="کەرکووک">کەرکووک</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group full-width">
+                            <label>شوێن / گەڕەک و وردەکاری ناونیشان *</label>
+                            <input type="text" id="propLocation" class="glass-input" required placeholder="هەولێر - گەڕەکی بەختیاری">
+                        </div>
+
+                        <div class="input-group">
+                            <label>جۆری مامەڵە *</label>
+                            <select id="propType" class="glass-input">
+                                <option value="فرۆشتن">فرۆشتن</option>
+                                <option value="کرێ">کرێ</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>پۆلی عقار *</label>
+                            <select id="propCategory" class="glass-input">
+                                <option value="خانوو">خانوو</option>
+                                <option value="شوقە">شوقە</option>
+                                <option value="ڤێلا">ڤێلا</option>
+                                <option value="زەوی">زەوی</option>
+                                <option value="دوکان و بازرگانی">دوکان و بازرگانی</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>جۆری تاپۆ / سند *</label>
+                            <select id="propDeed" class="glass-input">
+                                <option value="تاپۆ">تاپۆی فەرمی</option>
+                                <option value="کارت">کارت / گرێبەست</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>ڕووی خانوو (ئاڕاستە) *</label>
+                            <select id="propFacing" class="glass-input">
+                                <option value="قیبلە">ڕووی قیبلە</option>
+                                <option value="ڕوکن">ڕوکن (دوو ڕوو)</option>
+                                <option value="باکوور">باکوور</option>
+                                <option value="ڕۆژهەڵات">ڕۆژهەڵات</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>ڕووبەر (م²) *</label>
+                            <input type="number" id="propArea" class="glass-input" required placeholder="200">
+                        </div>
+
+                        <div class="input-group">
+                            <label>ژووری نوستن *</label>
+                            <input type="number" id="propRooms" class="glass-input" required placeholder="4">
+                        </div>
+
+                        <div class="input-group">
+                            <label>ژمارەی حەمام *</label>
+                            <input type="number" id="propBaths" class="glass-input" required value="2">
+                        </div>
+
+                        <div class="input-group">
+                            <label>دۆخی موڵک</label>
+                            <select id="propStatus" class="glass-input">
+                                <option value="بەردەستە">بەردەستە</option>
+                                <option value="حجزکراوە">حجزکراوە</option>
+                                <option value="فرۆشرا">فرۆشرا</option>
+                                <option value="بەکرێدرا">بەکرێدرا</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>لینکی شوێن لەسەر نەخشە (Google Maps)</label>
+                            <input type="url" id="propMapUrl" class="glass-input" placeholder="https://maps.google.com/...">
+                        </div>
+
+                        <div class="input-group">
+                            <label>لینکی ڤیدیۆی موڵک (YouTube / TikTok / Reels)</label>
+                            <input type="url" id="propVideoUrl" class="glass-input" placeholder="https://youtube.com/...">
+                        </div>
+
+                        <div class="input-group full-width">
+                            <label>تێبینی و مواسەفات</label>
+                            <input type="text" id="propDesc" class="glass-input" placeholder="سەقف مەغریبی، فول مواسەفات، گەراجی سەیارە...">
+                        </div>
+
+                        <div class="input-group full-width">
+                            <label>ئەلبوومی وێنەکان (دەتوانیت چەند وێنەیەک پێکەوە هەڵبژێریت)</label>
+                            <input type="file" id="propImageFiles" class="glass-input" accept="image/*" multiple style="margin-bottom: 6px;">
+                            <textarea id="propImageUrls" class="glass-input" rows="2" placeholder="یان لینکی وێنەکان لێرە دابنێ (هەر لینکێک لە دێڕێکدا)"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="savePropSubmitBtn">
+                            <i class="fa-solid fa-plus-circle"></i> پاشەکەوتکردنی عقار
+                        </button>
+                    </form>
+
+                    <div>
+                        <h4 style="margin-bottom: 12px; color: #fda4af;"><i class="fa-solid fa-list-check"></i> لیستی بەڕێوەبردنی خانووەکان</h4>
+                        <div class="admin-table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>کۆد</th><th>ناونیشان و وردەکاری</th><th>دۆخ</th><th>نرخ</th><th>کردارەکان</th></tr>
+                                </thead>
+                                <tbody id="adminTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تابی ٣: حجزەکان و هەموو داواکارییەکان -->
+            <div id="dash-requests" class="dash-pane">
+                <!-- ١. سپاردنی موڵک بە وێنەوە (لە سەرەوە دانراوە بۆ بینینی خێرا) -->
+                <h4 style="margin-bottom: 10px; color: var(--color-submit);"><i class="fa-solid fa-hand-holding-dollar"></i> سپاردنی موڵک لەلایەن هاوڵاتیانەوە (کلیک لە وێنەکان بکە بۆ بینینی تەواو، یان ✓ بۆ بڵاوکردنەوە)</h4>
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>بەروار و شار</th><th>خاوەن موڵک و مۆبایل</th><th>موڵک و نرخ</th><th>وێنە بارکراوەکان</th><th>کردار</th></tr>
+                        </thead>
+                        <tbody id="requestsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- ٢. حجزکردنی کاتی سەردان -->
+                <h4 style="margin-bottom: 10px; color: #38bdf8;"><i class="fa-solid fa-calendar-check"></i> حجزکردنی کاتی سەردانکردن (Visit Bookings)</h4>
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>موڵک</th><th>ناوی سەردانکەر</th><th>مۆبایل</th><th>کاتی سەردان</th><th>کردار</th></tr>
+                        </thead>
+                        <tbody id="visitsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- ٣. داواکاری تایبەت بە بودجە -->
+                <h4 style="margin-bottom: 10px; color: #c084fc;"><i class="fa-solid fa-bullseye"></i> داواکاری تایبەت بە بودجەی کڕیاران</h4>
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>بەروار</th><th>کڕیار و مۆبایل</th><th>داواکاری و گەڕەک</th><th>بودجە</th><th>تێبینی</th><th>کردار</th></tr>
+                        </thead>
+                        <tbody id="customReqsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- ٤. کلیکەکانی داواکردن لە وەتسئەپ -->
+                <h4 style="margin-bottom: 10px; color: #34d399;"><i class="fa-brands fa-whatsapp"></i> داواکاری خێرای وەتسئەپ لەسەر خانووەکان</h4>
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>کۆد</th><th>ناونیشانی موڵک</th><th>نرخ</th><th>بەروار و کات</th><th>سڕینەوە</th></tr>
+                        </thead>
+                        <tbody id="inquiriesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- تابی ٤: گرێبەست و ڕێکخستن + باکئەپ -->
+            <div id="dash-contracts" class="dash-pane">
+                <div id="contractSectionBox" class="contract-creator-box">
+                    <div class="section-header">
+                        <div style="font-size:1.15rem; font-weight:800; color: var(--color-contract); display:flex; align-items:center; gap:10px;">
+                            <i class="fa-solid fa-file-contract"></i>
+                            <span>دروستکردن و چاپکردنی گرێبەستی فەرمی (کڕین و فرۆشتن / کرێ)</span>
+                        </div>
+                        <span class="badge-color" style="background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid var(--color-contract);">گرێبەستی فەرمی A4</span>
+                    </div>
+
+                    <form onsubmit="printOfficialContract(event)" class="grid-filters">
+                        <div class="input-group">
+                            <label>جۆری گرێبەست *</label>
+                            <select id="conType" class="glass-input">
+                                <option value="گرێبەستی کڕین و فرۆشتنی موڵک">گرێبەستی کڕین و فرۆشتنی موڵک</option>
+                                <option value="گرێبەستی بەکرێدانی موڵک">گرێبەستی بەکرێدانی موڵک</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>کۆد و ناونیشانی موڵک *</label>
+                            <input type="text" id="conPropTitle" class="glass-input" required placeholder="کلیک لە 📄 لە بەڕێوەبردن بکە یان بنووسە">
+                        </div>
+                        <div class="input-group">
+                            <label>شوێن، تاپۆ و ڕووبەری موڵک *</label>
+                            <input type="text" id="conPropLocation" class="glass-input" required placeholder="نموونە: هەولێر - گوندی ئیتاڵی (٣٠٠م² | تاپۆ)">
+                        </div>
+                        <div class="input-group">
+                            <label>نرخی گشتی ڕێککەوتن ($) *</label>
+                            <input type="number" id="conTotalPrice" class="glass-input" required placeholder="285000" oninput="updateContractRemaining()">
+                        </div>
+                        <div class="input-group">
+                            <label>بڕی پێشەکی وەرگیراو ($) *</label>
+                            <input type="number" id="conPaidAmount" class="glass-input" required placeholder="50000" oninput="updateContractRemaining()">
+                        </div>
+                        <div class="input-group">
+                            <label>بڕی ماوە ($)</label>
+                            <input type="number" id="conRemainAmount" class="glass-input" readonly placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>ناوی لایەنی یەکەم (فرۆشیار / خاوەن موڵک) *</label>
+                            <input type="text" id="conSellerName" class="glass-input" required placeholder="ناوی تەواو و ژمارەی ناسنامە">
+                        </div>
+                        <div class="input-group">
+                            <label>ناوی لایەنی دووەم (کڕیار / کرێچی) *</label>
+                            <input type="text" id="conBuyerName" class="glass-input" required placeholder="ناوی تەواو و ژمارەی ناسنامە">
+                        </div>
+                        <div class="input-group">
+                            <label>ناوی شایەتحاڵی یەکەم و دووەم</label>
+                            <input type="text" id="conWitnesses" class="glass-input" placeholder="شایەتی ١ / شایەتی ٢">
+                        </div>
+                        <div class="input-group" style="grid-column: 1 / -1;">
+                            <label>مەرجە تایبەتەکان و کاتی تەحویلکردن / چۆڵکردن</label>
+                            <input type="text" id="conTerms" class="glass-input" value="هەردوو لا پابەندن بە تەواوکردنی مامەڵەی یاسایی و تاپۆ لە ماوەی ٣٠ ڕۆژدا، و هەر لایەنێک پەشیمان بێتەوە پابەند دەبێت بە سزای دیاریکراو.">
+                        </div>
+                        <button type="submit" class="btn-submit btn-submit-gold">
+                            <i class="fa-solid fa-print"></i> چاپکردنی گرێبەستی فەرمی بە قەبارەی A4 (Print / Save PDF)
+                        </button>
+                    </form>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="glass-panel" style="padding:20px; border-radius:16px;">
+                        <h4 style="margin-bottom:14px; font-size:0.98rem; color:#fda4af;"><i class="fa-solid fa-gear"></i> گۆڕینی پاسۆردی Dashboard و وەتسئەپ</h4>
+                        <div class="grid-filters" style="grid-template-columns: 1fr;">
+                            <input type="text" id="newAdminPass" class="glass-input" placeholder="پاسۆردی نوێ بنووسە">
+                            <input type="text" id="officeWhatsapp" class="glass-input" value="9647517283166" placeholder="وەتسئەپ: 9647517283166">
+                            <button onclick="saveAdminSettings()" class="btn-hdr" style="background:var(--color-props); color:#0b1120; justify-content:center; padding:11px 22px;">پاشەکەوتکردن</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel" style="padding:20px; border-radius:16px;">
+                        <h4 style="margin-bottom:10px; font-size:0.98rem; color:#38bdf8;"><i class="fa-solid fa-database"></i> باکئەپ و گەڕاندنەوەی داتاکان (JSON)</h4>
+                        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:14px;">هەموو خانووەکان، حجزەکان و داواکارییەکان وەک فایلی JSON دابگرە بۆ پاراستن یان گواستنەوە بۆ کۆمپیوتەرێکی تر.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button onclick="exportBackupJSON()" class="btn-hdr" style="flex:1; justify-content:center; background:rgba(0,210,255,0.18); border-color:#00d2ff; color:#7dd3fc;">
+                                <i class="fa-solid fa-download"></i> داگرتنی باکئەپ
+                            </button>
+                            <label class="btn-hdr" style="flex:1; justify-content:center; background:rgba(168,85,247,0.18); border-color:#a855f7; color:#d8b4fe;">
+                                <i class="fa-solid fa-upload"></i> گەڕاندنەوەی باکئەپ
+                                <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(this)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- مۆداڵی بینینی تەواوی وێنەکانی داواکاری سپاردن -->
+    <div id="reqPreviewModal" class="modal-overlay" onclick="if(event.target===this) closeReqPreview()">
+        <div class="glass-panel req-preview-card" id="reqPreviewContent"></div>
+    </div>
+
+    <!-- پەڕەی چاپکردنی گرێبەست (A4 Print) -->
+    <div id="printableContractArea">
+        <div class="print-header">
+            <h1 style="font-size:1.8rem; margin-bottom:5px;">نووسینگەی عقاراتی شوشەیی VIP</h1>
+            <h2 id="pConHeaderTitle" style="font-size:1.3rem; margin-bottom:6px;">گرێبەستی کڕین و فرۆشتنی موڵک</h2>
+            <p style="font-size:0.9rem; margin-bottom:4px;">پەیوەندی نووسینگە: 07517283166</p>
+            <p id="pConDate" style="font-size:0.9rem;"></p>
+        </div>
+        <div class="print-grid">
+            <div><strong>لایەنی یەکەم (خاوەن موڵک / فرۆشیار):</strong> <span id="pSeller"></span></div>
+            <div><strong>لایەنی دووەم (کڕیار / کرێچی):</strong> <span id="pBuyer"></span></div>
+            <div><strong>ناونیشان و جۆری موڵک:</strong> <span id="pPropTitle"></span></div>
+            <div><strong>شوێن، تاپۆ و ڕووبەر:</strong> <span id="pPropLoc"></span></div>
+            <div><strong>نرخی گشتی ڕێککەوتن:</strong> $<span id="pTotal"></span></div>
+            <div><strong>بڕی پێشەکی وەرگیراو:</strong> $<span id="pPaid"></span></div>
+            <div><strong>بڕی ماوە لەسەر لایەنی دووەم:</strong> $<span id="pRemain"></span></div>
+            <div><strong>شایەتحاڵەکان:</strong> <span id="pWitnesses"></span></div>
+        </div>
+        <div class="print-clauses">
+            <h3 style="margin-bottom:8px;">مەرج و بڕگە یاساییەکانی گرێبەست:</h3>
+            <p>١. لایەنی یەکەم دان دەنێت بە فرۆشتن / بەکرێدانی موڵکی ئاماژەپێکراو بە لایەنی دووەم بەو نرخ و مەرجانەی لە سەرەوە دیاری کراون.</p>
+            <p>٢. لایەنی دووەم موڵکەکەی بە تەواوی بینیوە و پشکنینی بۆ کردووە و بەو شێوازەی ئێستا پەسەندی کردووە.</p>
+            <p>٣. <strong>مەرجی تایبەت:</strong> <span id="pTerms"></span></p>
+            <p>٤. ئەم گرێبەستە لە سێ وێنە پێکهاتووە (وێنەیەک بۆ لایەنی یەکەم، وێنەیەک بۆ لایەنی دووەم، و وێنەیەک لە ئەرشیفی نووسینگە هەڵدەگیرێت).</p>
+        </div>
+        <div class="print-signatures">
+            <div><p><strong>واژۆی لایەنی یەکەم</strong></p><br><br><p>............................</p></div>
+            <div><p><strong>واژۆی لایەنی دووەم</strong></p><br><br><p>............................</p></div>
+            <div><p><strong>واژۆی شایەتحاڵەکان</strong></p><br><br><p>............................</p></div>
+            <div><p><strong>مۆر و واژۆی نووسینگە</strong></p><br><br><p>............................</p></div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_OFFICE_WA = '9647517283166';
+
+        function getTodayISO() { return new Date().toISOString().slice(0, 10); }
+        function getCurrentMonthISO() { return getTodayISO().slice(0, 7); }
+
+        const defaultProperties = [
+            {
+                id: 101,
+                title: "ڤێلای مۆدێرن ٣٥٠م بە مەلەوانگەوە",
+                price: 340000,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "قیبلە",
+                location: "هەولێر - گوندی ئیتاڵی ٢",
+                type: "فرۆشتن",
+                category: "ڤێلا",
+                area: 350,
+                rooms: 5,
+                baths: 4,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Erbil+Italian+Village+2",
+                videoUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
+                desc: "فول مواسەفات، مەلەوانگەی تایبەت، باخچەی گەورە، گەراجی دوو ئۆتۆمبێل، سەقف مەغریبی و تاپۆی فەرمی.",
+                images: [
+                    "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 102,
+                title: "ڤێلای شاهانە بە ئەساسی تەواوەوە",
+                price: 2200,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "ڕوکن",
+                location: "هەولێر - ئیمپایەر وۆرڵد",
+                type: "کرێ",
+                category: "ڤێلا",
+                area: 300,
+                rooms: 4,
+                baths: 4,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Empire+World+Erbil",
+                videoUrl: "",
+                desc: "بە کامل ئەساسی نوێی تورکی، کارەبا و ئاو و پاسەوانی ٢٤ کاتژمێری، ئامادەیە بۆ نیشتەجێبوون.",
+                images: [
+                    "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 103,
+                title: "خانووی ٢٠٠م تازە دروستکراو دوو نهۆم",
+                price: 165000,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "قیبلە",
+                location: "هەولێر - گەڕەکی بەختیاری",
+                type: "فرۆشتن",
+                category: "خانوو",
+                area: 200,
+                rooms: 4,
+                baths: 3,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Bakhtyari+Erbil",
+                videoUrl: "",
+                desc: "کۆڵانی ١٥ مەتری، ڕووی قیبلە، دەرەوەی مەڕمەڕ، هۆڵی کراوە و چێشتخانەی گەرم و سارد.",
+                images: [
+                    "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 104,
+                title: "خانووی ٢٥٠م پاک و خاوێن بۆ خێزان",
+                price: 850,
+                city: "سلێمانی",
+                deed: "تاپۆ",
+                facing: "باکوور",
+                location: "سلێمانی - گەڕەکی بەکرەجۆ",
+                type: "کرێ",
+                category: "خانوو",
+                area: 250,
+                rooms: 4,
+                baths: 2,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Bakrajo+Sulaymaniyah",
+                videoUrl: "",
+                desc: "خانوویەکی فراوان و ڕووناک، گەراجی سەیارە، حەوشەی فراوان و نزیک لە قوتابخانە و بازاڕ.",
+                images: [
+                    "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 105,
+                title: "شوقەی VIP ١٧٥م قاتی ١٤",
+                price: 118000,
+                city: "سلێمانی",
+                deed: "تاپۆ",
+                facing: "ڕۆژهەڵات",
+                location: "سلێمانی - دەروازە سیتی",
+                type: "فرۆشتن",
+                category: "شوقە",
+                area: 175,
+                rooms: 3,
+                baths: 2,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Darwaza+City+Sulaymaniyah",
+                videoUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
+                desc: "دیمەنێکی نایابی بەسەر شاردا هەیە، سیستەمی ساردی و گەرمی مەرکەزی و پارکی تایبەت بە ئۆتۆمبێل.",
+                images: [
+                    "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560448075-bb485b067938?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 106,
+                title: "شوقەی ١٣٠م بە ئەساسی مۆدێرنەوە",
+                price: 550,
+                city: "دهۆک",
+                deed: "کارت",
+                facing: "باکوور",
+                location: "دهۆک - ئاڤرۆ سیتی",
+                type: "کرێ",
+                category: "شوقە",
+                area: 130,
+                rooms: 2,
+                baths: 2,
+                status: "حجزکراوە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Avro+City+Duhok",
+                videoUrl: "",
+                desc: "شوقەیەکی ئارام و پاک بە ئەساسی تەواوەوە، خزمەتگوزاری ٢٤ کاتژمێری.",
+                images: [
+                    "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 107,
+                title: "زەوی ٢٥٠م ڕوکن بۆ نیشتەجێبوون",
+                price: 92000,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "ڕوکن",
+                location: "هەولێر - نزیک شەقامی ١٥٠ مەتری",
+                type: "فرۆشتن",
+                category: "زەوی",
+                area: 250,
+                rooms: 0,
+                baths: 0,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=150m+Ring+Road+Erbil",
+                videoUrl: "",
+                desc: "پارچە زەوییەکی نایابی ڕوکن لەسەر دوو شەقامی ١٥ مەتری، تاپۆی فەرمییە و ئامادەیە بۆ دروستکردن.",
+                images: [
+                    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 108,
+                title: "زەوی ١٠٠٠م بۆ باخ و پڕۆژەی گەشتیاری",
+                price: 75000,
+                city: "سلێمانی",
+                deed: "کارت",
+                facing: "ڕۆژهەڵات",
+                location: "سلێمانی - ناوچەی سیتەک",
+                type: "فرۆشتن",
+                category: "زەوی",
+                area: 1000,
+                rooms: 0,
+                baths: 0,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Sitak+Sulaymaniyah",
+                videoUrl: "",
+                desc: "لە ناوچەیەکی سەوز و فێنکدایە، ڕێگای قیرتاوکراوی هەیە و بیری ئاو و کارەبای لێ نزیکە.",
+                images: [
+                    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1516156008625-3a9d6067fab5?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 109,
+                title: "ئۆفیسی بازرگانی ١١٠م بە دیزاینی شوشەیی",
+                price: 1200,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "قیبلە",
+                location: "هەولێر - شەقامی گوڵان",
+                type: "کرێ",
+                category: "دوکان و بازرگانی",
+                area: 110,
+                rooms: 3,
+                baths: 1,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Gulan+Street+Erbil",
+                videoUrl: "",
+                desc: "گونجاوە بۆ کۆمپانیا، کلینیک یان نووسینگەی ئەندازیاری، مەوقیعی سەرەکی و مەسعەد و پارکی تێدایە.",
+                images: [
+                    "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 110,
+                title: "دوکانی بازرگانی ٨٥م لەسەر شەقامی گشتی",
+                price: 145000,
+                city: "کەرکووک",
+                deed: "تاپۆ",
+                facing: "ڕوکن",
+                location: "کەرکووک - شەقامی قودس",
+                type: "فرۆشتن",
+                category: "دوکان و بازرگانی",
+                area: 85,
+                rooms: 1,
+                baths: 1,
+                status: "فرۆشرا",
+                closedDate: getTodayISO(),
+                mapUrl: "https://maps.google.com/?q=Kirkuk",
+                videoUrl: "",
+                desc: "شوێنێکی زۆر قەرەباڵغ و بازرگانی، واجهەی شوشەیی بەرز و مەخزەنی سەرەوە.",
+                images: [
+                    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=900&q=80"
+                ]
+            }
+        ];
+
+        if (localStorage.getItem('vip_glass_demo_ver') !== 'v3') {
+            localStorage.setItem('vip_glass_estate_props', JSON.stringify(defaultProperties));
+            localStorage.setItem('vip_glass_demo_ver', 'v3');
+        }
+
+        let properties = [];
+        let clientRequests = [];
+        let propertyInquiries = [];
+        let visitBookings = [];
+        let customBudgetReqs = [];
+        let adminPassword = '1234';
+        let officePhone = DEFAULT_OFFICE_WA;
+
+        function getPropImages(p) {
+            if (Array.isArray(p.images) && p.images.length > 0) return p.images;
+            if (p.image) return [p.image];
+            return ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80"];
+        }
+
+        function loadDashboardData() {
+            const storedProps = JSON.parse(localStorage.getItem('vip_glass_estate_props'));
+            properties = (storedProps || defaultProperties).map(p => ({
+                ...p,
+                city: p.city || 'هەولێر',
+                deed: p.deed || 'تاپۆ',
+                facing: p.facing || 'قیبلە',
+                status: p.status || 'بەردەستە',
+                closedDate: p.closedDate || '',
+                images: getPropImages(p),
+                mapUrl: p.mapUrl || '',
+                videoUrl: p.videoUrl || ''
+            }));
+            if (!storedProps) localStorage.setItem('vip_glass_estate_props', JSON.stringify(properties));
+
+            clientRequests = (JSON.parse(localStorage.getItem('vip_glass_estate_reqs')) || []).map(r => ({
+                ...r,
+                city: r.city || 'هەولێر',
+                images: Array.isArray(r.images) ? r.images : [],
+                date: r.date || getTodayISO()
+            }));
+            propertyInquiries = JSON.parse(localStorage.getItem('vip_glass_estate_inquiries')) || [];
+            visitBookings = JSON.parse(localStorage.getItem('vip_glass_estate_visits')) || [];
+            customBudgetReqs = JSON.parse(localStorage.getItem('vip_glass_estate_custom_reqs')) || [];
+            adminPassword = localStorage.getItem('vip_glass_admin_pass') || '1234';
+            officePhone = localStorage.getItem('vip_glass_office_phone') || DEFAULT_OFFICE_WA;
+        }
+
+        function saveAllData() {
+            localStorage.setItem('vip_glass_estate_props', JSON.stringify(properties));
+            localStorage.setItem('vip_glass_estate_reqs', JSON.stringify(clientRequests));
+            localStorage.setItem('vip_glass_estate_inquiries', JSON.stringify(propertyInquiries));
+            localStorage.setItem('vip_glass_estate_visits', JSON.stringify(visitBookings));
+            localStorage.setItem('vip_glass_estate_custom_reqs', JSON.stringify(customBudgetReqs));
+        }
+
+        function compressImageFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 900;
+                        const scale = img.width > maxW ? (maxW / img.width) : 1;
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function verifyLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('loginPassInput').value === adminPassword) {
+                sessionStorage.setItem('vip_dash_unlocked', '1');
+                unlockDashboardUI();
+            } else {
+                document.getElementById('loginErrMsg').style.display = 'block';
+            }
+        }
+
+        function unlockDashboardUI() {
+            document.getElementById('loginGate').style.display = 'none';
+            document.getElementById('dashShell').classList.add('unlocked');
+            document.getElementById('officeWhatsapp').value = officePhone;
+            renderAll();
+        }
+
+        function logoutDashboard() {
+            sessionStorage.removeItem('vip_dash_unlocked');
+            document.getElementById('dashShell').classList.remove('unlocked');
+            document.getElementById('loginGate').style.display = 'flex';
+            document.getElementById('loginPassInput').value = '';
+            document.getElementById('loginErrMsg').style.display = 'none';
+        }
+
+        function switchDashTab(paneId, btnEl) {
+            document.querySelectorAll('.dash-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.dash-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(paneId)?.classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+            if (paneId === 'dash-analytics') renderDashboardAnalytics();
+        }
+
+        function renderAll() {
+            const totalPending = visitBookings.length + customBudgetReqs.length + clientRequests.length + propertyInquiries.length;
+            document.getElementById('totalReqTabBadge').innerText = totalPending;
+
+            // ١. خشتەی خانووەکان
+            document.getElementById('adminTableBody').innerHTML = properties.map(p => {
+                let badge = `<span class="status-pill st-available">بەردەستە</span>`;
+                if (p.status === 'حجزکراوە') badge = `<span class="status-pill st-reserved">حجزکراوە</span>`;
+                else if (p.status === 'فرۆشرا' || p.status === 'بەکرێدرا') badge = `<span class="status-pill st-sold">${p.status}</span>`;
+
+                const isClosed = p.status === 'فرۆشرا' || p.status === 'بەکرێدرا';
+                const soldBtn = isClosed
+                    ? `<button class="btn-action-sm btn-mark-res" onclick="setPropStatus(${p.id}, 'بەردەستە')">بەردەست</button>`
+                    : `<button class="btn-action-sm btn-mark-sold" onclick="setPropStatus(${p.id}, '${p.type==='فرۆشتن'?'فرۆشرا':'بەکرێدرا'}')">${p.type==='فرۆشتن'?'فرۆشرا ✓':'بەکرێدرا ✓'}</button>`;
+                const resBtn = p.status === 'حجزکراوە'
+                    ? ''
+                    : `<button class="btn-action-sm btn-mark-res" onclick="setPropStatus(${p.id}, 'حجزکراوە')">حجز</button>`;
+
+                return `
+                    <tr>
+                        <td style="color:#38bdf8;">#RE-${p.id}</td>
+                        <td>
+                            <div>${p.title} <small style="color:#94a3b8;">(${getPropImages(p).length} وێنە)</small></div>
+                            <div class="mini-meta-line">
+                                <span class="mini-meta-chip">${p.city}</span>
+                                <span class="mini-meta-chip" style="color:#6ee7b7;">${p.deed}</span>
+                                <span class="mini-meta-chip" style="color:#7dd3fc;">${p.facing}</span>
+                            </div>
+                        </td>
+                        <td>${badge}</td>
+                        <td>$${Number(p.price).toLocaleString()}</td>
+                        <td>
+                            ${soldBtn}
+                            ${resBtn}
+                            <button class="btn-action-sm btn-contract" onclick="fillContractFromProp(${p.id})">📄 گرێبەست</button>
+                            <button class="btn-action-sm btn-edit" onclick="editProperty(${p.id})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-action-sm btn-delete" onclick="deleteProperty(${p.id})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // ٢. خشتەی سپاردنی موڵکی هاوڵاتیان (بە پیشاندانی وێنە بارکراوەکان و شارەوە)
+            document.getElementById('requestsTableBody').innerHTML = clientRequests.length === 0
+                ? `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">هیچ سپاردنێکی نوێ نییە</td></tr>`
+                : clientRequests.map((req, idx) => {
+                    const imgs = Array.isArray(req.images) ? req.images : [];
+                    const imgsHtml = imgs.length > 0
+                        ? `<div class="req-thumbs-cell">
+                               ${imgs.slice(0, 3).map(src => `<img src="${src}" class="req-thumb-img" onclick="openReqPreview(${idx})" title="بینینی وێنەکان">`).join('')}
+                               ${imgs.length > 3 ? `<span class="mini-meta-chip">+${imgs.length - 3}</span>` : ''}
+                           </div>`
+                        : `<span style="color:#94a3b8; font-size:0.78rem;">بێ وێنە</span>`;
+                    const cleanPhone = (req.phone || '').replace(/[^0-9]/g, '');
+
+                    return `
+                        <tr>
+                            <td>
+                                <div style="color:#94a3b8;">${req.date}</div>
+                                <span class="mini-meta-chip" style="color:#7dd3fc; margin-top:4px; display:inline-block;">${req.city || 'هەولێر'}</span>
+                            </td>
+                            <td>
+                                <strong>${req.owner}</strong><br>
+                                <small style="color:#94a3b8; direction:ltr; display:inline-block;">${req.phone}</small>
+                            </td>
+                            <td>
+                                <div><strong>${req.title}</strong></div>
+                                <div class="mini-meta-line">
+                                    <span class="mini-meta-chip" style="color:#34d399;">${req.type}</span>
+                                    <span class="mini-meta-chip" style="color:#fcd34d;">$${Number(req.price).toLocaleString()}</span>
+                                </div>
+                            </td>
+                            <td>${imgsHtml}</td>
+                            <td>
+                                ${imgs.length > 0 ? `<button class="btn-action-sm btn-gallery" onclick="openReqPreview(${idx})" title="بینینی وێنەکان"><i class="fa-solid fa-images"></i></button>` : ''}
+                                <a href="https://wa.me/${cleanPhone}" target="_blank" class="btn-action-sm btn-approve" title="وەتسئەپی خاوەن موڵک"><i class="fa-brands fa-whatsapp"></i></a>
+                                <button class="btn-action-sm btn-mark-sold" onclick="approveClientRequest(${idx})" title="پەسەندکردن و بڵاوکردنەوە لە سایت"><i class="fa-solid fa-check"></i> بڵاوکردنەوە</button>
+                                <button class="btn-action-sm btn-delete" onclick="deleteClientRequest(${idx})" title="سڕینەوە"><i class="fa-solid fa-xmark"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            // ٣. حجزکردنی کاتی سەردان
+            document.getElementById('visitsTableBody').innerHTML = visitBookings.length === 0
+                ? `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">هیچ حجزکردنێکی سەردان نییە</td></tr>`
+                : visitBookings.map((v, idx) => `
+                    <tr>
+                        <td style="color:#38bdf8;">#RE-${v.propId} — ${v.propTitle}</td>
+                        <td>${v.visitorName}</td>
+                        <td>${v.visitorPhone}</td>
+                        <td style="color:#fcd34d; font-weight:700;">${v.visitDate} | ${v.visitTime}</td>
+                        <td>
+                            <a href="https://wa.me/${(v.visitorPhone || '').replace(/[^0-9]/g,'')}" target="_blank" class="btn-action-sm btn-approve"><i class="fa-brands fa-whatsapp"></i></a>
+                            <button class="btn-action-sm btn-delete" onclick="deleteVisit(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            // ٤. داواکاری تایبەت بە بودجە
+            document.getElementById('customReqsTableBody').innerHTML = customBudgetReqs.length === 0
+                ? `<tr><td colspan="6" style="text-align:center; color:#94a3b8;">هیچ داواکارییەکی تایبەت بە بودجە نییە</td></tr>`
+                : customBudgetReqs.map((c, idx) => `
+                    <tr>
+                        <td style="color:#94a3b8;">${c.date}</td>
+                        <td><strong>${c.name}</strong><br><small style="color:#94a3b8;">${c.phone}</small></td>
+                        <td>${c.dealType}ی ${c.category} — ${c.location}</td>
+                        <td style="color:#c084fc; font-weight:700;">$${Number(c.budget).toLocaleString()}</td>
+                        <td>${c.notes || '-'}</td>
+                        <td>
+                            <a href="https://wa.me/${(c.phone || '').replace(/[^0-9]/g,'')}" target="_blank" class="btn-action-sm btn-approve"><i class="fa-brands fa-whatsapp"></i></a>
+                            <button class="btn-action-sm btn-delete" onclick="deleteCustomReq(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            // ٥. داواکاری خێرای وەتسئەپ
+            document.getElementById('inquiriesTableBody').innerHTML = propertyInquiries.length === 0
+                ? `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">هیچ داواکارییەکی وەتسئەپ تۆمار نەکراوە</td></tr>`
+                : propertyInquiries.map((inq, idx) => `
+                    <tr>
+                        <td style="color:#38bdf8;">#RE-${inq.propId}</td>
+                        <td>${inq.propTitle}</td>
+                        <td>$${Number(inq.propPrice).toLocaleString()}</td>
+                        <td style="color:#cbd5e1;">${inq.date} — ${inq.time || ''}</td>
+                        <td><button class="btn-action-sm btn-delete" onclick="deleteInquiry(${idx})"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>
+                `).join('');
+
+            renderDashboardAnalytics();
+        }
+
+        /* مۆداڵی بینینی تەواوی وێنە و زانیارییەکانی سپاردن */
+        function openReqPreview(idx) {
+            const req = clientRequests[idx];
+            if (!req) return;
+            const imgs = Array.isArray(req.images) ? req.images : [];
+            const content = document.getElementById('reqPreviewContent');
+            content.innerHTML = `
+                <button class="close-modal" onclick="closeReqPreview()"><i class="fa-solid fa-xmark"></i></button>
+                <h3 style="color:var(--color-submit); margin-bottom:6px;"><i class="fa-solid fa-images"></i> وێنە و زانیاری موڵکی سپێردراو</h3>
+                <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:12px;">
+                    <strong>${req.title}</strong> | شار: ${req.city || 'هەولێر'} | ${req.type} | نرخی داواکراو: <strong style="color:#fcd34d;">$${Number(req.price).toLocaleString()}</strong>
+                </p>
+                <p style="font-size:0.85rem; color:#94a3b8;">خاوەن موڵک: ${req.owner} — مۆبایل: ${req.phone}</p>
+                <div class="req-gallery-grid">
+                    ${imgs.map(src => `<img src="${src}" alt="وێنەی موڵک">`).join('')}
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                    <button class="btn-hdr" style="background:var(--color-props); color:#0b1120;" onclick="closeReqPreview(); approveClientRequest(${idx});">
+                        <i class="fa-solid fa-check"></i> پەسەندکردن و بڵاوکردنەوە بەم وێنانەوە
+                    </button>
+                    <button class="btn-hdr btn-logout" onclick="closeReqPreview()">داخستن</button>
+                </div>
+            `;
+            document.getElementById('reqPreviewModal').classList.add('active');
+        }
+
+        function closeReqPreview() {
+            document.getElementById('reqPreviewModal').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeReqPreview();
+        });
+
+        function countMonthRequests(ym) {
+            const v = visitBookings.filter(x => (x.dateCreated || '').startsWith(ym)).length;
+            const c = customBudgetReqs.filter(x => (x.date || '').startsWith(ym)).length;
+            const i = propertyInquiries.filter(x => (x.date || '').startsWith(ym)).length;
+            const s = clientRequests.filter(x => (x.date || '').startsWith(ym)).length;
+            return { v, c, i, s, total: v + c + i + s };
+        }
+
+        function renderDashboardAnalytics() {
+            const selectedMonth = document.getElementById('dashMonthPicker').value || getCurrentMonthISO();
+
+            const soldInMonth = properties.filter(p => p.status === 'فرۆشرا' && (p.closedDate || '').startsWith(selectedMonth));
+            const rentedInMonth = properties.filter(p => p.status === 'بەکرێدرا' && (p.closedDate || '').startsWith(selectedMonth));
+
+            const soldVolume = soldInMonth.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+            const rentedVolume = rentedInMonth.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+
+            const reqs = countMonthRequests(selectedMonth);
+            const availCount = properties.filter(p => p.status === 'بەردەستە').length;
+            const reservedCount = properties.filter(p => p.status === 'حجزکراوە').length;
+
+            document.getElementById('kpiSoldCount').innerText = soldInMonth.length;
+            document.getElementById('kpiSoldVolume').innerText = '$' + soldVolume.toLocaleString();
+            document.getElementById('kpiMonthRequests').innerText = reqs.total;
+            document.getElementById('kpiReqBreakdown').innerText = `حجز: ${reqs.v} | بودجە: ${reqs.c} | وەتسئەپ: ${reqs.i} | سپاردن: ${reqs.s}`;
+            document.getElementById('kpiRentedCount').innerText = rentedInMonth.length;
+            document.getElementById('kpiRentedVolume').innerText = '$' + rentedVolume.toLocaleString();
+            document.getElementById('kpiActiveCount').innerText = availCount + reservedCount;
+            document.getElementById('kpiActiveBreakdown').innerText = `بەردەست: ${availCount} | حجزکراو: ${reservedCount}`;
+
+            const closedDeals = [...soldInMonth, ...rentedInMonth];
+            document.getElementById('monthlySoldTableBody').innerHTML = closedDeals.length === 0
+                ? `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:20px;">هیچ فرۆشتن یان بەکرێدانێک بۆ ئەم مانگە تۆمار نەکراوە</td></tr>`
+                : closedDeals.map(p => `
+                    <tr>
+                        <td style="color:#38bdf8;">#RE-${p.id}</td>
+                        <td>${p.title} <span class="status-pill st-sold" style="font-size:0.7rem;">${p.status}</span></td>
+                        <td style="color:#94a3b8;">${p.closedDate}</td>
+                        <td style="color:#34d399; font-weight:700;">$${Number(p.price).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+
+            renderSixMonthChart(selectedMonth);
+        }
+
+        function renderSixMonthChart(endMonthStr) {
+            const chartEl = document.getElementById('sixMonthChart');
+            const [y, m] = endMonthStr.split('-').map(Number);
+            const months = [];
+
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(y, (m - 1) - i, 1);
+                const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                const closedCount = properties.filter(p => (p.status === 'فرۆشرا' || p.status === 'بەکرێدرا') && (p.closedDate || '').startsWith(ym)).length;
+                const reqCount = countMonthRequests(ym).total;
+                months.push({ label: ym.slice(2), closedCount, reqCount });
+            }
+
+            const maxVal = Math.max(1, ...months.map(x => Math.max(x.closedCount, x.reqCount)));
+            chartEl.innerHTML = months.map(item => {
+                const soldH = Math.max(8, Math.round((item.closedCount / maxVal) * 125));
+                const reqH = Math.max(8, Math.round((item.reqCount / maxVal) * 125));
+                return `
+                    <div class="chart-col">
+                        <div class="bar-pair">
+                            <div class="bar-item bar-sold" style="height:${soldH}px;"><span>${item.closedCount}</span></div>
+                            <div class="bar-item bar-req" style="height:${reqH}px;"><span>${item.reqCount}</span></div>
+                        </div>
+                        <div class="chart-month-lbl">${item.label}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function saveProperty(e) {
+            e.preventDefault();
+            const btn = document.getElementById('savePropSubmitBtn');
+            btn.disabled = true;
+            btn.innerText = 'تکایە چاوەڕێ بکە...';
+
+            const editId = document.getElementById('editPropId').value;
+            const title = document.getElementById('propTitle').value;
+            const price = parseFloat(document.getElementById('propPrice').value);
+            const city = document.getElementById('propCity').value;
+            const location = document.getElementById('propLocation').value;
+            const type = document.getElementById('propType').value;
+            const category = document.getElementById('propCategory').value;
+            const deed = document.getElementById('propDeed').value;
+            const facing = document.getElementById('propFacing').value;
+            const area = parseInt(document.getElementById('propArea').value);
+            const rooms = parseInt(document.getElementById('propRooms').value);
+            const baths = parseInt(document.getElementById('propBaths').value);
+            const status = document.getElementById('propStatus').value;
+            const mapUrl = document.getElementById('propMapUrl').value.trim();
+            const videoUrl = document.getElementById('propVideoUrl').value.trim();
+            const desc = document.getElementById('propDesc').value;
+
+            const fileInput = document.getElementById('propImageFiles');
+            const urlLines = document.getElementById('propImageUrls').value
+                .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+
+            let uploadedImgs = [];
+            if (fileInput.files && fileInput.files.length > 0) {
+                for (const file of Array.from(fileInput.files).slice(0, 6)) {
+                    uploadedImgs.push(await compressImageFile(file));
+                }
+            }
+
+            const combinedImages = [...uploadedImgs, ...urlLines];
+            const defaultImg = ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80"];
+            const isClosed = status === 'فرۆشرا' || status === 'بەکرێدرا';
+
+            if (editId) {
+                const idx = properties.findIndex(x => x.id == editId);
+                if (idx > -1) {
+                    const prev = properties[idx];
+                    properties[idx] = {
+                        ...prev, title, price, city, location, type, category, deed, facing, area, rooms, baths, status, mapUrl, videoUrl, desc,
+                        closedDate: isClosed ? (prev.closedDate || getTodayISO()) : '',
+                        images: combinedImages.length > 0 ? combinedImages : getPropImages(prev)
+                    };
+                }
+                document.getElementById('editPropId').value = '';
+                document.getElementById('formModeTitle').innerText = '➕ زیادکردنی عقاری نوێ';
+            } else {
+                const nextId = properties.length > 0 ? Math.max(...properties.map(p => p.id)) + 1 : 101;
+                properties.unshift({
+                    id: nextId, title, price, city, location, type, category, deed, facing, area, rooms, baths, status, mapUrl, videoUrl, desc,
+                    closedDate: isClosed ? getTodayISO() : '',
+                    images: combinedImages.length > 0 ? combinedImages : defaultImg
+                });
+            }
+
+            try {
+                saveAllData();
+            } catch (err) {
+                alert('قەبارەی وێنەکان زۆر بوو بۆ میمۆری وێبگەڕ! تکایە ژمارەیەکی کەمتر وێنە هەڵبژێرە یان لینک بەکاربهێنە.');
+            }
+            renderAll();
+            document.getElementById('addPropertyForm').reset();
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-plus-circle"></i> پاشەکەوتکردنی عقار';
+        }
+
+        function editProperty(id) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('editPropId').value = p.id;
+            document.getElementById('propTitle').value = p.title;
+            document.getElementById('propPrice').value = p.price;
+            document.getElementById('propCity').value = p.city || 'هەولێر';
+            document.getElementById('propLocation').value = p.location;
+            document.getElementById('propType').value = p.type;
+            document.getElementById('propCategory').value = p.category;
+            document.getElementById('propDeed').value = p.deed || 'تاپۆ';
+            document.getElementById('propFacing').value = p.facing || 'قیبلە';
+            document.getElementById('propArea').value = p.area;
+            document.getElementById('propRooms').value = p.rooms;
+            document.getElementById('propBaths').value = p.baths || 0;
+            document.getElementById('propStatus').value = p.status || 'بەردەستە';
+            document.getElementById('propMapUrl').value = p.mapUrl || '';
+            document.getElementById('propVideoUrl').value = p.videoUrl || '';
+            document.getElementById('propDesc').value = p.desc || '';
+            document.getElementById('propImageUrls').value = getPropImages(p).filter(u => u.startsWith('http')).join('\n');
+            document.getElementById('formModeTitle').innerText = `✏️ دەستکاریکردنی کۆدی #RE-${p.id}`;
+            document.getElementById('addPropertyForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setPropStatus(id, newStatus) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+            p.status = newStatus;
+            p.closedDate = (newStatus === 'فرۆشرا' || newStatus === 'بەکرێدرا') ? getTodayISO() : '';
+            saveAllData();
+            renderAll();
+        }
+
+        function deleteProperty(id) { properties = properties.filter(p => p.id !== id); saveAllData(); renderAll(); }
+        function deleteVisit(idx) { visitBookings.splice(idx, 1); saveAllData(); renderAll(); }
+        function deleteCustomReq(idx) { customBudgetReqs.splice(idx, 1); saveAllData(); renderAll(); }
+        function deleteInquiry(idx) { propertyInquiries.splice(idx, 1); saveAllData(); renderAll(); }
+        function deleteClientRequest(idx) { clientRequests.splice(idx, 1); saveAllData(); renderAll(); }
+
+        /* پەسەندکردنی موڵکی سپێردراو لەگەڵ وێنە بارکراوەکان و شاری هەڵبژێردراو */
+        function approveClientRequest(idx) {
+            const req = clientRequests[idx];
+            if (!req) return;
+            const nextId = properties.length > 0 ? Math.max(...properties.map(p => p.id)) + 1 : 101;
+            const reqImgs = (Array.isArray(req.images) && req.images.length > 0)
+                ? req.images
+                : ["https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=900&q=80"];
+            const chosenCity = req.city || 'هەولێر';
+
+            properties.unshift({
+                id: nextId,
+                title: req.title,
+                price: req.price,
+                city: chosenCity,
+                deed: 'تاپۆ',
+                facing: 'قیبلە',
+                location: `${chosenCity} — ${req.title}`,
+                type: req.type,
+                category: 'خانوو',
+                area: 200,
+                rooms: 4,
+                baths: 2,
+                status: 'بەردەستە',
+                closedDate: '',
+                mapUrl: '',
+                videoUrl: '',
+                desc: `نێردراوە لەلایەن خاوەن موڵک (${req.owner}) — پەیوەندی نووسینگە: 07517283166`,
+                images: reqImgs
+            });
+            clientRequests.splice(idx, 1);
+            saveAllData();
+            renderAll();
+            alert(`موڵکی (#RE-${nextId}) بە سەرکەوتوویی و بە ${reqImgs.length} وێنەوە لە سایتەکەدا بڵاوکرایەوە!`);
+        }
+
+        function fillContractFromProp(id) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+            switchDashTab('dash-contracts', document.querySelectorAll('.dash-tab-btn')[3]);
+            document.getElementById('conType').value = p.type === 'فرۆشتن' ? 'گرێبەستی کڕین و فرۆشتنی موڵک' : 'گرێبەستی بەکرێدانی موڵک';
+            document.getElementById('conPropTitle').value = `(#RE-${p.id}) ${p.title} - ${p.category}`;
+            document.getElementById('conPropLocation').value = `${p.location} | ڕووبەر: ${p.area} م² | ${p.deed} | ${p.facing}`;
+            document.getElementById('conTotalPrice').value = p.price;
+            document.getElementById('conPaidAmount').value = Math.round(p.price * 0.25);
+            updateContractRemaining();
+            document.getElementById('contractSectionBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateContractRemaining() {
+            const total = parseFloat(document.getElementById('conTotalPrice').value) || 0;
+            const paid = parseFloat(document.getElementById('conPaidAmount').value) || 0;
+            document.getElementById('conRemainAmount').value = Math.max(0, total - paid);
+        }
+
+        function printOfficialContract(e) {
+            e.preventDefault();
+            document.getElementById('pConHeaderTitle').innerText = document.getElementById('conType').value;
+            document.getElementById('pConDate').innerText = `بەرواری ڕێککەوتن: ${new Date().toLocaleDateString('ku-IQ')}`;
+            document.getElementById('pSeller').innerText = document.getElementById('conSellerName').value;
+            document.getElementById('pBuyer').innerText = document.getElementById('conBuyerName').value;
+            document.getElementById('pPropTitle').innerText = document.getElementById('conPropTitle').value;
+            document.getElementById('pPropLoc').innerText = document.getElementById('conPropLocation').value;
+            document.getElementById('pTotal').innerText = Number(document.getElementById('conTotalPrice').value).toLocaleString();
+            document.getElementById('pPaid').innerText = Number(document.getElementById('conPaidAmount').value).toLocaleString();
+            document.getElementById('pRemain').innerText = Number(document.getElementById('conRemainAmount').value).toLocaleString();
+            document.getElementById('pWitnesses').innerText = document.getElementById('conWitnesses').value || 'دیاری نەکراوە';
+            document.getElementById('pTerms').innerText = document.getElementById('conTerms').value;
+            window.print();
+        }
+
+        function saveAdminSettings() {
+            const newPass = document.getElementById('newAdminPass').value.trim();
+            const newPhone = document.getElementById('officeWhatsapp').value.trim() || DEFAULT_OFFICE_WA;
+            if (newPass) {
+                adminPassword = newPass;
+                localStorage.setItem('vip_glass_admin_pass', adminPassword);
+                document.getElementById('newAdminPass').value = '';
+            }
+            officePhone = newPhone;
+            localStorage.setItem('vip_glass_office_phone', officePhone);
+            document.getElementById('officeWhatsapp').value = officePhone;
+            alert('ڕێکخستنەکان بە سەرکەوتوویی پاشەکەوت کران!');
+        }
+
+        /* داگرتن و گەڕاندنەوەی باکئەپی JSON */
+        function exportBackupJSON() {
+            const backupObj = {
+                version: 'v3',
+                exportedAt: new Date().toISOString(),
+                properties,
+                clientRequests,
+                propertyInquiries,
+                visitBookings,
+                customBudgetReqs,
+                officePhone
+            };
+            const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `real-estate-backup-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJSON(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.properties)) properties = data.properties;
+                    if (Array.isArray(data.clientRequests)) clientRequests = data.clientRequests;
+                    if (Array.isArray(data.propertyInquiries)) propertyInquiries = data.propertyInquiries;
+                    if (Array.isArray(data.visitBookings)) visitBookings = data.visitBookings;
+                    if (Array.isArray(data.customBudgetReqs)) customBudgetReqs = data.customBudgetReqs;
+                    if (data.officePhone) {
+                        officePhone = data.officePhone;
+                        localStorage.setItem('vip_glass_office_phone', officePhone);
+                    }
+                    saveAllData();
+                    renderAll();
+                    alert('باکئەپەکە بە سەرکەوتوویی گەڕێندرایەوە!');
+                } catch (err) {
+                    alert('فایلەکە دروست نییە! تکایە فایلی JSONـی دروست هەڵبژێرە.');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        window.addEventListener('storage', () => {
+            loadDashboardData();
+            renderAll();
+        });
+
+        window.onload = () => {
+            loadDashboardData();
+            document.getElementById('dashMonthPicker').value = getCurrentMonthISO();
+            if (sessionStorage.getItem('vip_dash_unlocked') === '1') {
+                unlockDashboardUI();
+            }
+        };
+    </script>
+</body>
+</html>

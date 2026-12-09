@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عقاراتی شوشەیی VIP | سیستەمی پڕۆفیشناڵی عقارات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+            
+            --color-props: #10b981;
+            --color-search: #00d2ff;
+            --color-submit: #14b8a6;
+            --color-custom: #a855f7;
+            --color-reserved: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(0, 210, 255, 0.20) 0px, transparent 45%),
+                radial-gradient(at 90% 15%, rgba(168, 85, 247, 0.20) 0px, transparent 45%),
+                radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+                radial-gradient(at 85% 90%, rgba(244, 63, 94, 0.20) 0px, transparent 45%);
+            background-attachment: fixed;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 22px;
+        }
+
+        /* شاشەی پێش چوونەژوورەوە */
+        .splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14) 0%, #0b1120 65%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+            cursor: pointer;
+        }
+
+        .splash-overlay.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .splash-logo-box {
+            width: 118px;
+            height: 118px;
+            border-radius: 30px;
+            background: linear-gradient(145deg, rgba(0, 210, 255, 0.18), rgba(16, 185, 129, 0.22));
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 50px rgba(0, 210, 255, 0.28), inset 0 0 25px rgba(16, 185, 129, 0.2);
+            position: relative;
+            will-change: transform;
+            animation: logoBreath 1.8s ease-in-out infinite;
+        }
+
+        .splash-logo-box.flying {
+            animation: none;
+            transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.78s ease;
+            border-radius: 20px;
+        }
+
+        @keyframes logoBreath {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(0, 210, 255, 0.25); }
+            50% { transform: scale(1.06); box-shadow: 0 0 65px rgba(16, 185, 129, 0.42); }
+        }
+
+        .splash-text { margin-top: 22px; text-align: center; transition: opacity 0.38s ease, transform 0.38s ease; }
+        .splash-text.hide { opacity: 0; transform: translateY(14px); }
+        .splash-text h1 {
+            font-size: 1.7rem; font-weight: 800;
+            background: linear-gradient(45deg, #00d2ff, #10b981);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+        .splash-text p { font-size: 0.92rem; color: #94a3b8; }
+
+        /* چوارچێوەی سەرەکی */
+        .app-shell {
+            max-width: 1420px;
+            margin: 0 auto;
+            padding: 18px 20px 60px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            min-height: 100vh;
+            opacity: 0;
+            clip-path: circle(0% at 92% 60px);
+            transition: clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        }
+
+        .app-shell.revealed { opacity: 1; clip-path: circle(160% at 92% 60px); }
+
+        /* لۆگۆی سەرەوە و مێنوی درێژبووەوە بە بازنەی ئاوێنەیی */
+        .sidebar-column {
+            position: sticky;
+            top: 18px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 108px;
+            flex-shrink: 0;
+        }
+
+        .docked-logo {
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(0, 210, 255, 0.18), rgba(16, 185, 129, 0.22));
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(18px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 210, 255, 0.25);
+            cursor: pointer;
+            position: relative;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.25s ease, transform 0.3s ease;
+        }
+
+        .docked-logo.visible { opacity: 1; }
+        .docked-logo:hover { transform: scale(1.06); }
+
+        .expand-menu-rail {
+            margin-top: 14px;
+            width: 96px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 30px;
+            padding: 14px 0;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+            position: relative;
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-20px) scaleY(0.2);
+            transform-origin: top center;
+            overflow: hidden;
+            transition: max-height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.45s ease;
+        }
+
+        .expand-menu-rail.stretched { max-height: 440px; opacity: 1; transform: translateY(0) scaleY(1); }
+        .nav-items-wrap { position: relative; width: 100%; }
+
+        .expand-menu-rail ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .expand-menu-rail li {
+            width: 100%;
+            height: 76px;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(-14px);
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .expand-menu-rail.stretched li { opacity: 1; transform: translateY(0); }
+        .expand-menu-rail.stretched li:nth-child(1) { transition-delay: 0.10s; }
+        .expand-menu-rail.stretched li:nth-child(2) { transition-delay: 0.17s; }
+        .expand-menu-rail.stretched li:nth-child(3) { transition-delay: 0.24s; }
+        .expand-menu-rail.stretched li:nth-child(4) { transition-delay: 0.31s; }
+
+        .expand-menu-rail li a {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            width: 100%; height: 100%; text-decoration: none; color: #94a3b8; user-select: none;
+        }
+
+        .expand-menu-rail li .nav-icon { font-size: 1.25rem; color: #cbd5e1; transition: 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+        .expand-menu-rail li .nav-text { font-size: 0.72rem; font-weight: 700; margin-top: 5px; color: #94a3b8; transition: 0.35s ease; white-space: nowrap; }
+        .expand-menu-rail li:hover .nav-icon { color: #ffffff; transform: scale(1.1); }
+        .expand-menu-rail li.active .nav-icon { color: #ffffff; transform: scale(1.16); text-shadow: 0 0 14px rgba(255, 255, 255, 0.75); }
+        .expand-menu-rail li.active .nav-text { color: #ffffff; font-weight: 800; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55); }
+
+        .nav-mirror-circle {
+            position: absolute; top: 0; left: 0;
+            width: 72px; height: 72px; border-radius: 50%;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.11) 48%, rgba(255, 255, 255, 0.05) 75%, rgba(255, 255, 255, 0.24) 100%);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 18px rgba(255, 255, 255, 0.18), inset 0 2px 6px rgba(255, 255, 255, 0.55), inset 0 -4px 10px rgba(255, 255, 255, 0.12);
+            z-index: 1; pointer-events: none;
+            transition: top 0.48s cubic-bezier(0.34, 1.35, 0.64, 1), left 0.48s cubic-bezier(0.34, 1.35, 0.64, 1);
+            overflow: hidden;
+        }
+
+        .nav-mirror-circle::before {
+            content: ''; position: absolute; top: 5px; left: 10px; width: 52%; height: 30%;
+            border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+            transform: rotate(-18deg); pointer-events: none;
+        }
+
+        /* ناوەڕۆکی سەرەکی */
+        .main-workspace { flex: 1; min-width: 0; }
+
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 22px; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;
+        }
+
+        .brand-title-wrap { display: flex; flex-direction: column; }
+        .brand-title {
+            font-size: 1.38rem; font-weight: 800;
+            background: linear-gradient(45deg, #00d2ff, #10b981);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .active-crumb { font-size: 0.84rem; color: #94a3b8; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+        .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        /* بۆکسی بچووکی سەرەوە بۆ دوو زمانەیی و ژمارەی تەلەفۆن */
+        .top-mini-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 4px rgba(255,255,255,0.14), 0 4px 16px rgba(0,0,0,0.28);
+            flex-wrap: wrap;
+        }
+
+        .lang-switch-group {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #00d2ff, #10b981);
+            color: #0b1120;
+            box-shadow: 0 2px 10px rgba(0, 210, 255, 0.35);
+        }
+
+        .mini-divider { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.18); }
+        .quick-phone-box { display: inline-flex; align-items: center; gap: 7px; }
+
+        .phone-number-link {
+            color: #f8fafc; text-decoration: none; font-weight: 800; font-size: 0.86rem;
+            letter-spacing: 0.5px; direction: ltr; transition: 0.25s;
+        }
+        .phone-number-link:hover { color: #38bdf8; }
+
+        .mini-contact-btn {
+            width: 28px; height: 28px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 0.82rem; transition: 0.25s;
+        }
+        .mini-btn-call { background: rgba(0, 210, 255, 0.18); color: #38bdf8; border: 1px solid rgba(0, 210, 255, 0.45); }
+        .mini-btn-call:hover { background: #00d2ff; color: #0b1120; }
+        .mini-btn-wa { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .mini-btn-wa:hover { background: #10b981; color: #0b1120; }
+
+        .currency-switch {
+            background: rgba(0, 210, 255, 0.12); border: 1px solid var(--color-search);
+            color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; outline: none; font-size: 0.86rem;
+        }
+        .currency-switch option { background: #0f172a; color: #fff; }
+
+        .btn-top-fav {
+            padding: 8px 14px; border-radius: 12px; border: 1px solid #f43f5e;
+            background: rgba(244, 63, 94, 0.12); color: #fff; cursor: pointer; font-weight: 600;
+            display: flex; align-items: center; gap: 7px; transition: 0.3s; font-size: 0.86rem;
+        }
+        .btn-top-fav:hover { background: #f43f5e; }
+
+        /* کرانەوەی نەرمی بەشەکان */
+        .section-view { display: none; opacity: 0; transform: translateY(20px) scale(0.985); filter: blur(8px); will-change: transform, opacity, filter; }
+        .section-view.is-visible { display: block; animation: smoothSectionOpen 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .section-view.is-leaving { display: block; animation: smoothSectionLeave 0.24s ease forwards; }
+
+        @keyframes smoothSectionOpen {
+            0% { opacity: 0; transform: translateY(22px) scale(0.982); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+        }
+        @keyframes smoothSectionLeave {
+            0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+            100% { opacity: 0; transform: translateY(-10px) scale(0.99); filter: blur(6px); }
+        }
+
+        .section-view.is-visible .stagger-card { animation: cardPopUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .section-view.is-visible .stagger-card:nth-child(1) { animation-delay: 0.04s; }
+        .section-view.is-visible .stagger-card:nth-child(2) { animation-delay: 0.09s; }
+        .section-view.is-visible .stagger-card:nth-child(3) { animation-delay: 0.14s; }
+        .section-view.is-visible .stagger-card:nth-child(4) { animation-delay: 0.19s; }
+        .section-view.is-visible .stagger-card:nth-child(5) { animation-delay: 0.24s; }
+        .section-view.is-visible .stagger-card:nth-child(6) { animation-delay: 0.29s; }
+
+        @keyframes cardPopUp {
+            0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .section-box { margin-bottom: 24px; padding: 28px; position: relative; }
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap; gap: 10px;
+        }
+        .section-title { font-size: 1.32rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .badge-color { padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; }
+
+        .sec-props {
+            border-top: 4px solid var(--color-props); border-right: 4px solid var(--color-props);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.09) 0%, rgba(255,255,255,0.03) 100%);
+        }
+        .sec-search {
+            border-top: 4px solid var(--color-search); border-right: 4px solid var(--color-search);
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.09) 0%, rgba(255,255,255,0.03) 100%);
+        }
+        .sec-submit {
+            border-top: 4px solid var(--color-submit); border-right: 4px solid var(--color-submit);
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.09) 0%, rgba(255,255,255,0.03) 100%);
+        }
+        .sec-custom {
+            border-top: 4px solid var(--color-custom); border-right: 4px solid var(--color-custom);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.09) 0%, rgba(255,255,255,0.03) 100%);
+        }
+
+        .grid-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 7px; }
+        .input-group label { font-size: 0.86rem; color: #cbd5e1; font-weight: 600; }
+
+        .glass-input {
+            width: 100%; padding: 11px 14px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2); background: rgba(15, 23, 42, 0.72);
+            color: #fff; font-size: 0.9rem; outline: none; transition: 0.3s; color-scheme: dark;
+        }
+        .glass-input:focus { border-color: var(--color-search); box-shadow: 0 0 12px rgba(0, 210, 255, 0.25); }
+
+        /* دیزاینی ناوچەی هەڵبژاردن و بینینی وێنە لە بەشی سپاردن */
+        .upload-dropzone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px 16px;
+            border-radius: 16px;
+            border: 2px dashed rgba(20, 184, 166, 0.55);
+            background: rgba(15, 23, 42, 0.55);
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .upload-dropzone:hover {
+            border-color: var(--color-submit);
+            background: rgba(20, 184, 166, 0.12);
+        }
+        .upload-dropzone i {
+            font-size: 1.8rem;
+            color: var(--color-submit);
+        }
+        .upload-preview-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .upload-thumb-item {
+            position: relative;
+            width: 86px;
+            height: 70px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid rgba(20, 184, 166, 0.65);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+        .upload-thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .upload-thumb-remove {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(244, 63, 94, 0.92);
+            color: #fff;
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* بۆکسی نامەی ئامادەکراوی وەتسئەپ دوای ناردنی سپاردن */
+        .wa-ready-box {
+            display: none;
+            margin-top: 22px;
+            padding: 20px;
+            border-radius: 18px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1.5px solid var(--color-props);
+            animation: cardPopUp 0.4s ease;
+        }
+        .wa-ready-box.show { display: block; }
+        .wa-msg-preview {
+            margin: 12px 0 16px;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255,255,255,0.12);
+            font-size: 0.86rem;
+            color: #e2e8f0;
+            white-space: pre-line;
+            line-height: 1.75;
+        }
+
+        .btn-submit-teal {
+            padding: 13px; border-radius: 12px; border: none; width: 100%;
+            background: linear-gradient(45deg, #14b8a6, #0d9488); color: #fff;
+            font-size: 0.96rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-submit-purple {
+            padding: 13px; border-radius: 12px; border: none; width: 100%;
+            background: linear-gradient(45deg, #a855f7, #7e22ce); color: #fff;
+            font-size: 0.96rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-submit-teal:hover, .btn-submit-purple:hover { opacity: 0.92; transform: translateY(-2px); }
+
+        .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .pill-btn {
+            padding: 7px 16px; border-radius: 20px; background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(16, 185, 129, 0.3); color: #cbd5e1;
+            cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.3s;
+        }
+        .pill-btn.active, .pill-btn:hover { background: var(--color-props); color: #0b1120; border-color: var(--color-props); }
+
+        /* کارتی خانووەکان */
+        .props-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px; }
+
+        .prop-card {
+            border-radius: 18px; overflow: hidden; background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(16, 185, 129, 0.3); transition: 0.35s;
+            display: flex; flex-direction: column; position: relative;
+        }
+        .prop-card.is-sold { border-color: rgba(244, 63, 94, 0.45); opacity: 0.88; }
+        .prop-card.is-reserved { border-color: rgba(245, 158, 11, 0.5); }
+        .prop-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(16, 185, 129, 0.22); border-color: var(--color-props); }
+
+        .prop-img-wrap { position: relative; height: 215px; overflow: hidden; cursor: pointer; }
+        .prop-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .prop-card:hover .prop-img-wrap img { transform: scale(1.08); }
+
+        .prop-type-badge {
+            position: absolute; top: 12px; right: 12px; padding: 5px 13px;
+            border-radius: 10px; font-size: 0.82rem; font-weight: 700; backdrop-filter: blur(10px);
+        }
+        .badge-sale { background: rgba(16, 185, 129, 0.9); color: #fff; }
+        .badge-rent { background: rgba(0, 210, 255, 0.9); color: #0f172a; }
+
+        .badge-status-ribbon {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-9deg);
+            color: #fff; padding: 7px 24px; font-size: 1rem; font-weight: 800;
+            border-radius: 12px; border: 2px solid rgba(255,255,255,0.7);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.55); pointer-events: none;
+        }
+        .ribbon-sold { background: rgba(244, 63, 94, 0.92); }
+        .ribbon-reserved { background: rgba(245, 158, 11, 0.94); color: #0b1120; }
+
+        .card-floating-tools {
+            position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 7px; z-index: 3;
+        }
+
+        .btn-img-tool {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.22);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.25s; font-size: 0.85rem;
+        }
+        .btn-img-tool:hover { background: rgba(255,255,255,0.2); transform: scale(1.08); }
+        .btn-img-tool.fav-active { color: #f43f5e; border-color: #f43f5e; background: rgba(244, 63, 94, 0.25); }
+        .btn-img-tool.cmp-active { color: #00d2ff; border-color: #00d2ff; background: rgba(0, 210, 255, 0.28); }
+
+        .prop-code-badge {
+            position: absolute; bottom: 10px; right: 12px; background: rgba(15, 23, 42, 0.85);
+            padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .prop-media-badges { position: absolute; bottom: 10px; left: 12px; display: flex; gap: 5px; }
+        .media-pill {
+            background: rgba(15, 23, 42, 0.85); padding: 3px 9px; border-radius: 8px;
+            font-size: 0.74rem; border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0;
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        .prop-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+        .prop-price { font-size: 1.35rem; font-weight: 800; color: var(--color-props); }
+        .price-per-m2 { font-size: 0.76rem; color: #94a3b8; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 8px; }
+        .prop-title { font-size: 1.06rem; font-weight: 700; margin-bottom: 6px; color: #f8fafc; cursor: pointer; }
+        .prop-loc { font-size: 0.86rem; color: #94a3b8; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+        .prop-meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .meta-tag {
+            font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .meta-tag-deed { border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+        .meta-tag-face { border-color: rgba(0, 210, 255, 0.4); color: #7dd3fc; background: rgba(0, 210, 255, 0.1); }
+
+        .prop-specs {
+            display: flex; justify-content: space-between; padding: 10px 0;
+            border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 14px; font-size: 0.84rem; color: #cbd5e1;
+        }
+
+        .prop-actions { display: grid; grid-template-columns: 1.15fr 1fr auto; gap: 7px; }
+        .btn-details {
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+            color: #fff; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.3s; font-size: 0.84rem;
+        }
+        .btn-details:hover { background: rgba(255,255,255,0.2); }
+
+        .btn-whatsapp {
+            background: rgba(16, 185, 129, 0.2); border: 1px solid var(--color-props); color: #fff;
+            padding: 9px 10px; border-radius: 10px; text-align: center; text-decoration: none; font-weight: 600;
+            transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 0.85rem;
+        }
+        .btn-whatsapp:hover { background: var(--color-props); color: #0f172a; }
+
+        .btn-call-direct {
+            background: rgba(0, 210, 255, 0.16); border: 1px solid var(--color-search); color: #38bdf8;
+            padding: 9px 12px; border-radius: 10px; text-decoration: none;
+            display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 700; transition: 0.3s; font-size: 0.88rem;
+        }
+        .btn-call-direct:hover { background: var(--color-search); color: #0b1120; }
+
+        /* فووتەری شوشەیی */
+        .site-footer { margin-top: 32px; padding: 28px; border-top: 3px solid rgba(0, 210, 255, 0.45); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-bottom: 20px; }
+        .footer-col h4 { font-size: 1.02rem; color: #f8fafc; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .footer-col p, .footer-col li { font-size: 0.86rem; color: #94a3b8; line-height: 1.85; list-style: none; }
+        .footer-contact-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .footer-bottom {
+            padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            font-size: 0.82rem; color: #94a3b8;
+        }
+
+        /* شریتی خوارەوەی بەراوردکردن */
+        .compare-dock {
+            position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(130%);
+            z-index: 300; padding: 12px 20px; border-radius: 20px;
+            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(22px);
+            border: 1.5px solid var(--color-search);
+            box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 24px rgba(0, 210, 255, 0.22);
+            display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 94vw;
+        }
+        .compare-dock.show { transform: translateX(-50%) translateY(0); }
+        .compare-thumbs { display: flex; gap: 8px; align-items: center; }
+        .compare-thumb-chip {
+            display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08);
+            padding: 4px 10px 4px 6px; border-radius: 12px; font-size: 0.8rem;
+        }
+        .compare-thumb-chip img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+        .compare-thumb-chip button { background: none; border: none; color: #f43f5e; cursor: pointer; font-size: 0.85rem; }
+
+        .btn-open-compare {
+            background: linear-gradient(45deg, #00d2ff, #0284c7); color: #0b1120;
+            border: none; padding: 9px 18px; border-radius: 12px; font-weight: 800; cursor: pointer;
+        }
+
+        /* مۆداڵەکان */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(5, 10, 24, 0.84); backdrop-filter: blur(12px);
+            display: none; justify-content: center; align-items: center; z-index: 500; padding: 18px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-details-card {
+            width: 100%; max-width: 780px; padding: 26px; position: relative;
+            border-top: 4px solid var(--color-props); max-height: 92vh; overflow-y: auto;
+        }
+        .modal-compare-card {
+            width: 100%; max-width: 980px; padding: 26px; position: relative;
+            border-top: 4px solid var(--color-search); max-height: 90vh; overflow-y: auto;
+        }
+        .close-modal {
+            position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.12);
+            border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; z-index: 5;
+        }
+
+        /* ئەلبوومی چەند وێنەیی + گەورەکردن */
+        .gallery-stage {
+            position: relative; height: 320px; border-radius: 16px; overflow: hidden; margin-bottom: 12px; background: #0f172a;
+        }
+        .gallery-stage img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; transition: transform 0.3s ease; }
+        .gallery-stage img:hover { transform: scale(1.02); }
+        .gallery-nav-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28);
+            background: rgba(15, 23, 42, 0.72); color: #fff; cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center; z-index: 2;
+        }
+        .gallery-prev { right: 12px; }
+        .gallery-next { left: 12px; }
+        .gallery-zoom-btn {
+            position: absolute; bottom: 12px; right: 12px; background: rgba(15, 23, 42, 0.82);
+            color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 5px 12px; border-radius: 10px;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; z-index: 2;
+        }
+        .gallery-zoom-btn:hover { background: var(--color-search); color: #0b1120; }
+        .gallery-counter {
+            position: absolute; bottom: 12px; left: 12px; background: rgba(15, 23, 42, 0.82);
+            padding: 4px 10px; border-radius: 10px; font-size: 0.78rem; z-index: 2;
+        }
+        .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+        .gallery-thumbs img {
+            width: 72px; height: 52px; border-radius: 10px; object-fit: cover; cursor: pointer;
+            opacity: 0.55; border: 2px solid transparent; transition: 0.25s; flex-shrink: 0;
+        }
+        .gallery-thumbs img.active { opacity: 1; border-color: var(--color-props); }
+
+        /* گەورەکردنی تەواوی شاشە (Lightbox) */
+        .lightbox-overlay {
+            position: fixed; inset: 0; z-index: 1200; background: rgba(3, 7, 18, 0.94);
+            backdrop-filter: blur(18px); display: none; align-items: center; justify-content: center; padding: 24px;
+        }
+        .lightbox-overlay.active { display: flex; animation: fadeInLight 0.25s ease; }
+        @keyframes fadeInLight { from { opacity: 0; } to { opacity: 1; } }
+        .lightbox-img {
+            max-width: 92vw; max-height: 84vh; border-radius: 16px;
+            border: 1.5px solid rgba(255,255,255,0.22); box-shadow: 0 20px 60px rgba(0,0,0,0.8); object-fit: contain;
+        }
+        .lightbox-close {
+            position: fixed; top: 20px; left: 24px; width: 44px; height: 44px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3); background: rgba(15, 23, 42, 0.8);
+            color: #fff; font-size: 1.2rem; cursor: pointer; z-index: 1210;
+        }
+        .lightbox-close:hover { background: #f43f5e; }
+        .lightbox-arrow {
+            position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px;
+            border-radius: 50%; border: 1px solid rgba(255,255,255,0.28);
+            background: rgba(15, 23, 42, 0.8); color: #fff; font-size: 1.2rem; cursor: pointer; z-index: 1210;
+        }
+        .lightbox-arrow:hover { background: var(--color-search); color: #0b1120; }
+        .lightbox-prev { right: 20px; }
+        .lightbox-next { left: 20px; }
+        .lightbox-counter {
+            position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;
+        }
+
+        .modal-media-links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .btn-media-link {
+            padding: 9px 15px; border-radius: 11px; text-decoration: none; font-size: 0.86rem; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border: 1px solid transparent;
+        }
+        .btn-map { background: rgba(0, 210, 255, 0.14); border-color: var(--color-search); color: #38bdf8; }
+        .btn-video { background: rgba(244, 63, 94, 0.16); border-color: #f43f5e; color: #fda4af; }
+        .btn-share { background: rgba(168, 85, 247, 0.16); border-color: var(--color-custom); color: #d8b4fe; }
+
+        .visit-booking-box {
+            margin: 18px 0; padding: 18px; border-radius: 16px;
+            background: rgba(0, 210, 255, 0.07); border: 1px solid rgba(0, 210, 255, 0.3);
+        }
+
+        .compare-table-wrap { overflow-x: auto; margin-top: 16px; }
+        .compare-table { width: 100%; border-collapse: collapse; text-align: center; }
+        .compare-table th, .compare-table td {
+            padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.88rem;
+        }
+        .compare-table th:first-child, .compare-table td:first-child {
+            text-align: right; font-weight: 700; color: #94a3b8; width: 150px; background: rgba(255,255,255,0.03);
+        }
+        .compare-table img { width: 120px; height: 78px; border-radius: 10px; object-fit: cover; }
+
+        .toast-msg {
+            position: fixed; top: 22px; left: 50%; transform: translateX(-50%) translateY(-120px);
+            z-index: 1500; padding: 12px 22px; border-radius: 14px;
+            background: rgba(16, 185, 129, 0.94); color: #0b1120; font-weight: 800; font-size: 0.9rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45); transition: transform 0.35s ease;
+        }
+        .toast-msg.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 960px) {
+            .app-shell { flex-direction: column; padding: 12px 14px 80px; gap: 16px; }
+            .sidebar-column { position: sticky; top: 10px; width: 100%; flex-direction: row; align-items: center; gap: 12px; }
+            .docked-logo { width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0; }
+            .expand-menu-rail {
+                margin-top: 0; flex: 1; width: auto; height: 70px; max-height: 70px;
+                padding: 0 10px; border-radius: 24px; transform-origin: right center;
+                transform: scaleX(0.1); overflow-x: auto; overflow-y: hidden;
+            }
+            .expand-menu-rail.stretched { transform: scaleX(1); }
+            .nav-items-wrap { height: 100%; min-width: 100%; width: max-content; }
+            .expand-menu-rail ul { flex-direction: row; justify-content: space-around; height: 100%; gap: 6px; }
+            .expand-menu-rail li { min-width: 72px; height: 70px; transform: translateX(15px); }
+            .expand-menu-rail.stretched li { transform: translateX(0); }
+            .nav-mirror-circle { width: 60px; height: 60px; }
+            .section-box { padding: 20px 16px; }
+            .gallery-stage { height: 230px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastBox" class="toast-msg"></div>
+
+    <!-- شاشەی پێش چوونەژوورەوە -->
+    <div id="splashOverlay" class="splash-overlay" onclick="startEntranceAnimation()">
+        <div id="splashLogoBox" class="splash-logo-box">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="estateGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#00d2ff"/>
+                        <stop offset="100%" stop-color="#10b981"/>
+                    </linearGradient>
+                </defs>
+                <path d="M8 29L32 10L56 29" stroke="url(#estateGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M16 25V53H48V25" stroke="url(#estateGrad)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="26" y="34" width="12" height="19" rx="2.5" fill="url(#estateGrad)" fill-opacity="0.28" stroke="url(#estateGrad)" stroke-width="2.5"/>
+                <rect x="27" y="21" width="4" height="4" rx="1" fill="#00d2ff"/>
+                <rect x="33" y="21" width="4" height="4" rx="1" fill="#10b981"/>
+                <path d="M10 53H54" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div id="splashText" class="splash-text">
+            <h1 data-i18n="brandName">عقاراتی شوشەیی VIP</h1>
+            <p data-i18n="splashWelcome">بەخێربێیت بۆ سیستەمی پێشکەوتووی عەقارات...</p>
+        </div>
+    </div>
+
+    <!-- پێکهاتەی سایتی گشتی -->
+    <div id="appShell" class="app-shell">
+        <aside class="sidebar-column">
+            <div id="dockedLogo" class="docked-logo" onclick="switchSection('sec-props')">
+                <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="estateGradSmall" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00d2ff"/>
+                            <stop offset="100%" stop-color="#10b981"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M8 29L32 10L56 29" stroke="url(#estateGradSmall)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 25V53H48V25" stroke="url(#estateGradSmall)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="26" y="34" width="12" height="19" rx="2.5" fill="url(#estateGradSmall)" fill-opacity="0.3" stroke="url(#estateGradSmall)" stroke-width="2.5"/>
+                    <path d="M10 53H54" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- مێنوی گشتی بە بازنەی ئاوێنەیی -->
+            <nav id="expandMenuRail" class="expand-menu-rail">
+                <div class="nav-items-wrap">
+                    <div class="nav-mirror-circle" id="navMirrorCircle"></div>
+                    <ul id="navList">
+                        <li class="active" data-target="sec-props" data-color="#10b981" onclick="switchSection('sec-props')">
+                            <a>
+                                <span class="nav-icon"><i class="fa-solid fa-house-chimney"></i></span>
+                                <span class="nav-text" data-i18n="navProps">خانووەکان</span>
+                            </a>
+                        </li>
+                        <li data-target="sec-search" data-color="#00d2ff" onclick="switchSection('sec-search')">
+                            <a>
+                                <span class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <span class="nav-text" data-i18n="navSearch">گەڕان</span>
+                            </a>
+                        </li>
+                        <li data-target="sec-submit" data-color="#14b8a6" onclick="switchSection('sec-submit')">
+                            <a>
+                                <span class="nav-icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                                <span class="nav-text" data-i18n="navSubmit">سپاردن</span>
+                            </a>
+                        </li>
+                        <li data-target="sec-custom" data-color="#a855f7" onclick="switchSection('sec-custom')">
+                            <a>
+                                <span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span>
+                                <span class="nav-text" data-i18n="navCustom">داواکاری</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-workspace">
+            <!-- شریتی سەرەوە + بۆکسی بچووکی دوو زمانە و ژمارەی تەلەفۆن -->
+            <div class="glass-panel top-bar">
+                <div class="brand-title-wrap">
+                    <span class="brand-title" data-i18n="brandName">عقاراتی شوشەیی VIP</span>
+                    <span class="active-crumb">
+                        <i class="fa-solid fa-circle" id="crumbDot" style="font-size:0.55rem; color: var(--color-props);"></i>
+                        <span id="activeSectionLabel">١. لیستی خانوو و عقاراتەکان</span>
+                    </span>
+                </div>
+
+                <div class="top-controls">
+                    <div class="top-mini-pill">
+                        <div class="lang-switch-group">
+                            <button id="langBtnCkb" class="lang-btn active" onclick="setLanguage('ckb')">کوردی</button>
+                            <button id="langBtnAr" class="lang-btn" onclick="setLanguage('ar')">عربي</button>
+                        </div>
+                        <span class="mini-divider"></span>
+                        <div class="quick-phone-box">
+                            <a href="tel:07517283166" class="phone-number-link" title="پەیوەندی ڕاستەوخۆ">07517283166</a>
+                            <a href="tel:07517283166" class="mini-contact-btn mini-btn-call" title="تەلەفۆن"><i class="fa-solid fa-phone"></i></a>
+                            <a href="https://wa.me/9647517283166" target="_blank" class="mini-contact-btn mini-btn-wa" title="وەتسئەپ"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+
+                    <button class="btn-top-fav" onclick="openFavoritesView()">
+                        <i class="fa-solid fa-heart"></i> <span data-i18n="favoritesBtn">دڵخوازەکان</span> (<span id="favCount">0</span>)
+                    </button>
+
+                    <select id="currencyMode" class="currency-switch" onchange="renderProperties()">
+                        <option value="USD" data-i18n="currUsd">دراو: دۆلار ($)</option>
+                        <option value="KURD" data-i18n="currKurd">دراو: دەفتەر و وەرەقە</option>
+                        <option value="IQD" data-i18n="currIqd">دراو: دیناری عێراقی</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- بەشی ١: لیستی خانووەکان -->
+            <div id="view-sec-props" class="section-view is-visible">
+                <section class="glass-panel section-box sec-props">
+                    <div class="section-header">
+                        <div class="section-title" style="color: var(--color-props);">
+                            <i class="fa-solid fa-building-circle-check"></i>
+                            <span id="propsSectionHeading">لیستی عقارات و خانووە بەردەستەکان</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button onclick="setQuickCategory('all', false)" class="badge-color" style="background: rgba(16, 185, 129, 0.2); color: #fff; border: 1px solid var(--color-props); cursor:pointer;" data-i18n="showAllBtn">پیشاندانی هەمووی</button>
+                            <span class="badge-color" style="background: rgba(16, 185, 129, 0.15); color: var(--color-props); border: 1px solid var(--color-props);" data-i18n="badgeGreen">بەشی سەوز</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-pills" id="quickCatPills">
+                        <button class="pill-btn active" data-cat="all" onclick="setQuickCategory('all', false, this)" data-i18n="catAll">هەمووی</button>
+                        <button class="pill-btn" data-cat="خانوو" onclick="setQuickCategory('خانوو', false, this)" data-i18n="catHouse">خانوو</button>
+                        <button class="pill-btn" data-cat="شوقە" onclick="setQuickCategory('شوقە', false, this)" data-i18n="catApt">شوقە</button>
+                        <button class="pill-btn" data-cat="ڤێلا" onclick="setQuickCategory('ڤێلا', false, this)" data-i18n="catVilla">ڤێلا</button>
+                        <button class="pill-btn" data-cat="زەوی" onclick="setQuickCategory('زەوی', false, this)" data-i18n="catLand">زەوی</button>
+                        <button class="pill-btn" data-cat="دوکان و بازرگانی" onclick="setQuickCategory('دوکان و بازرگانی', false, this)" data-i18n="catComm">بازرگانی</button>
+                    </div>
+
+                    <div id="propertiesContainer" class="props-grid"></div>
+                </section>
+            </div>
+
+            <!-- بەشی ٢: گەڕان و فلتەر -->
+            <div id="view-sec-search" class="section-view">
+                <section class="glass-panel section-box sec-search">
+                    <div class="section-header">
+                        <div class="section-title" style="color: var(--color-search);">
+                            <i class="fa-solid fa-magnifying-glass-location"></i>
+                            <span data-i18n="searchSecHeading">گەڕان، فلتەر و ڕیزبەندکردنی عقارات</span>
+                        </div>
+                        <span class="badge-color" style="background: rgba(0, 210, 255, 0.15); color: var(--color-search); border: 1px solid var(--color-search);" data-i18n="badgeBlue">بەشی شین</span>
+                    </div>
+
+                    <div class="grid-filters">
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblSearchTxt">گەڕان (ناو، گەڕەک، یان کۆد)</label>
+                            <input type="text" id="filterSearch" class="glass-input" placeholder="بەختیاری یان RE-101..." oninput="renderProperties()">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblCity">شار</label>
+                            <select id="filterCity" class="glass-input" onchange="renderProperties()">
+                                <option value="all" data-i18n="optAllCities">هەموو شارەکان</option>
+                                <option value="هەولێر" data-i18n="cityErbil">هەولێر</option>
+                                <option value="سلێمانی" data-i18n="citySuli">سلێمانی</option>
+                                <option value="دهۆک" data-i18n="cityDuhok">دهۆک</option>
+                                <option value="کەرکووک" data-i18n="cityKirkuk">کەرکووک</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblDealType">جۆری مامەڵە</label>
+                            <select id="filterType" class="glass-input" onchange="renderProperties()">
+                                <option value="all" data-i18n="optAllDeals">هەمووی (فرۆشتن و کرێ)</option>
+                                <option value="فرۆشتن" data-i18n="dealSale">فرۆشتن</option>
+                                <option value="کرێ" data-i18n="dealRent">کرێ</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblCategory">پۆلی عقار</label>
+                            <select id="filterCategory" class="glass-input" onchange="renderProperties()">
+                                <option value="all" data-i18n="optAllCats">هەموو جۆرەکان</option>
+                                <option value="خانوو" data-i18n="catHouse">خانوو</option>
+                                <option value="شوقە" data-i18n="catApt">شوقە</option>
+                                <option value="ڤێلا" data-i18n="catVilla">ڤێلا</option>
+                                <option value="زەوی" data-i18n="catLand">زەوی</option>
+                                <option value="دوکان و بازرگانی" data-i18n="catComm">دوکان و بازرگانی</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblDeed">جۆری تاپۆ / سند</label>
+                            <select id="filterDeed" class="glass-input" onchange="renderProperties()">
+                                <option value="all" data-i18n="optAllDeeds">هەمووی (تاپۆ و کارت)</option>
+                                <option value="تاپۆ" data-i18n="deedTapo">تاپۆی فەرمی</option>
+                                <option value="کارت" data-i18n="deedCard">کارت / گرێبەست</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblFacing">ڕووی خانوو (ئاڕاستە)</label>
+                            <select id="filterFacing" class="glass-input" onchange="renderProperties()">
+                                <option value="all" data-i18n="optAllFacing">هەموو ئاڕاستەکان</option>
+                                <option value="قیبلە" data-i18n="faceQibla">ڕووی قیبلە</option>
+                                <option value="ڕوکن" data-i18n="faceCorner">ڕوکن (دوو ڕوو)</option>
+                                <option value="باکوور" data-i18n="faceNorth">باکوور</option>
+                                <option value="ڕۆژهەڵات" data-i18n="faceEast">ڕۆژهەڵات</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblMaxPrice">زۆرترین نرخ ($)</label>
+                            <input type="number" id="filterMaxPrice" class="glass-input" placeholder="200000" oninput="renderProperties()">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblSort">ڕیزبەندکردن بەپێی</label>
+                            <select id="filterSort" class="glass-input" onchange="renderProperties()">
+                                <option value="newest" data-i18n="sortNewest">نوێترین عقار</option>
+                                <option value="priceAsc" data-i18n="sortAsc">هەرزانترین بۆ گرانترین</option>
+                                <option value="priceDesc" data-i18n="sortDesc">گرانترین بۆ هەرزانترین</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 26px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                            <h4 style="color:#bae6fd;"><i class="fa-solid fa-filter"></i> <span data-i18n="searchResultsLbl">ئەنجامە دۆزراوەکان</span> (<span id="searchCountBadge">0</span>)</h4>
+                            <button onclick="resetSearchFilters()" class="badge-color" style="background:rgba(0,210,255,0.12); color:var(--color-search); border:1px solid var(--color-search); cursor:pointer;" data-i18n="clearFilterBtn">پاککردنەوەی فلتەر</button>
+                        </div>
+                        <div id="searchResultsContainer" class="props-grid"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- بەشی ٣: سپاردنی موڵک (بە بارکردنی وێنە + نامەی ئامادەکراوی وەتسئەپ) -->
+            <div id="view-sec-submit" class="section-view">
+                <section class="glass-panel section-box sec-submit">
+                    <div class="section-header">
+                        <div class="section-title" style="color: var(--color-submit);">
+                            <i class="fa-solid fa-file-signature"></i>
+                            <span data-i18n="submitSecHeading">موڵکەکەتمان پێ بسپێرە بۆ فرۆشتن یان کرێ</span>
+                        </div>
+                        <span class="badge-color" style="background: rgba(20, 184, 166, 0.15); color: var(--color-submit); border: 1px solid var(--color-submit);" data-i18n="badgeTeal">بەشی فیرۆزەیی</span>
+                    </div>
+
+                    <form id="clientSubmitForm" class="grid-filters" onsubmit="submitClientProperty(event)">
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblOwnerName">ناوی خاوەن موڵک *</label>
+                            <input type="text" id="reqOwnerName" class="glass-input" required placeholder="...">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblMobile">ژمارەی مۆبایل *</label>
+                            <input type="tel" id="reqPhone" class="glass-input" required placeholder="0750 / 0770 ...">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblCity">شار *</label>
+                            <select id="reqCity" class="glass-input">
+                                <option value="هەولێر" data-i18n="cityErbil">هەولێر</option>
+                                <option value="سلێمانی" data-i18n="citySuli">سلێمانی</option>
+                                <option value="دهۆک" data-i18n="cityDuhok">دهۆک</option>
+                                <option value="کەرکووک" data-i18n="cityKirkuk">کەرکووک</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblPropTitle">ناونیشان و جۆری موڵک *</label>
+                            <input type="text" id="reqTitle" class="glass-input" required placeholder="...">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblDealType">جۆری مامەڵە *</label>
+                            <select id="reqType" class="glass-input">
+                                <option value="فرۆشتن" data-i18n="dealSale">فرۆشتن</option>
+                                <option value="کرێ" data-i18n="dealRent">کرێ</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblAskPrice">نرخی داواکراو ($) *</label>
+                            <input type="number" id="reqPrice" class="glass-input" required placeholder="125000">
+                        </div>
+
+                        <!-- خانەی بارکردنی وێنە لە مۆبایل یان کۆمپیوتەر -->
+                        <div class="input-group stagger-card" style="grid-column: 1 / -1;">
+                            <label data-i18n="lblUploadImgs">بارکردنی وێنەکانی موڵک (دەتوانیت تا ٤ وێنە هەڵبژێریت)</label>
+                            <label for="reqImages" class="upload-dropzone">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span style="font-weight:700; color:#f8fafc;" data-i18n="uploadBtnTxt">کلیک بکە بۆ هەڵبژاردنی وێنەکانی خانووەکەت</span>
+                                <small style="color:#94a3b8;" data-i18n="uploadHint">وێنەکان ڕاستەوخۆ دەنێردرێن بۆ بەڕێوەبەری نووسینگە (تا ٤ وێنە)</small>
+                            </label>
+                            <input type="file" id="reqImages" accept="image/*" multiple style="display:none;" onchange="handleSubmitImagesSelect(this)">
+                            <div id="reqImagesPreview" class="upload-preview-grid"></div>
+                        </div>
+
+                        <div class="input-group stagger-card" style="grid-column: 1 / -1;">
+                            <button type="submit" id="submitPropFormBtn" class="btn-submit-teal">
+                                <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btnSendOfficeWa">تۆمارکردن و ئامادەکردنی نامەی وەتسئەپ</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- بۆکسی نامەی ئامادەکراوی وەتسئەپ -->
+                    <div id="submitWaReadyBox" class="wa-ready-box">
+                        <h4 style="color:#34d399; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span data-i18n="waReadyTitle">موڵکەکەت و وێنەکان بە سەرکەوتوویی تۆمار کران!</span>
+                        </h4>
+                        <p style="font-size:0.84rem; color:#cbd5e1; margin-top:4px;" data-i18n="waReadySub">ئەم نامە ئامادەکراوە لە وەتسئەپ بنێرە بۆ خاوەن نووسینگە (07517283166) تا دەستبەجێ موڵکەکەت پەسەند و بڵاوبکرێتەوە:</p>
+                        <div id="waPreparedTextPreview" class="wa-msg-preview"></div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a id="submitWaLinkBtn" href="#" target="_blank" class="btn-whatsapp" style="flex:1; min-width:220px; padding:12px 18px; font-size:0.95rem; background:var(--color-props); color:#0b1120; font-weight:800;">
+                                <i class="fa-brands fa-whatsapp" style="font-size:1.15rem;"></i>
+                                <span data-i18n="btnOpenWaSend">ناردنی نامە لە وەتسئەپ (07517283166)</span>
+                            </a>
+                            <a href="tel:07517283166" class="btn-call-direct" style="padding:12px 18px;">
+                                <i class="fa-solid fa-phone-volume"></i> <span data-i18n="btnCall">تەلەفۆن</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- بەشی ٤: داواکاری تایبەت بە بودجە -->
+            <div id="view-sec-custom" class="section-view">
+                <section class="glass-panel section-box sec-custom">
+                    <div class="section-header">
+                        <div class="section-title" style="color: var(--color-custom);">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span data-i18n="customSecHeading">داواکاری تایبەت — موڵکی دڵخوازت نەدۆزییەوە؟ ئێمە بۆتی دەدۆزینەوە</span>
+                        </div>
+                        <span class="badge-color" style="background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border: 1px solid var(--color-custom);" data-i18n="badgePurple">بەشی مۆر</span>
+                    </div>
+
+                    <form id="customBudgetForm" class="grid-filters" onsubmit="submitCustomBudgetRequest(event)">
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblYourName">ناوی تۆ *</label>
+                            <input type="text" id="custName" class="glass-input" required placeholder="...">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblMobile">ژمارەی مۆبایل / وەتسئەپ *</label>
+                            <input type="tel" id="custPhone" class="glass-input" required placeholder="0750 / 0770 ...">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblDealType">مامەڵەی داواکراو *</label>
+                            <select id="custDealType" class="glass-input">
+                                <option value="کڕین" data-i18n="wantBuy">دەمەوێت بکڕم</option>
+                                <option value="کرێ" data-i18n="wantRent">دەمەوێت بە کرێ بیگرم</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblCategory">جۆری موڵک *</label>
+                            <select id="custCategory" class="glass-input">
+                                <option value="خانوو" data-i18n="catHouse">خانوو</option>
+                                <option value="شوقە" data-i18n="catApt">شوقە</option>
+                                <option value="ڤێلا" data-i18n="catVilla">ڤێلا</option>
+                                <option value="زەوی" data-i18n="catLand">زەوی</option>
+                                <option value="دوکان و بازرگانی" data-i18n="catComm">دوکان و بازرگانی</option>
+                            </select>
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblPrefLoc">شار و گەڕەکی دڵخواز *</label>
+                            <input type="text" id="custLocation" class="glass-input" required placeholder="...">
+                        </div>
+                        <div class="input-group stagger-card">
+                            <label data-i18n="lblMaxBudget">زۆرترین بودجەی تۆ ($) *</label>
+                            <input type="number" id="custBudget" class="glass-input" required placeholder="150000">
+                        </div>
+                        <div class="input-group stagger-card" style="grid-column: 1 / -1;">
+                            <label data-i18n="lblMoreNotes">وردەکاری زیاتر (ڕووبەر، ژوور، تاپۆ)</label>
+                            <input type="text" id="custNotes" class="glass-input" placeholder="...">
+                        </div>
+                        <div class="input-group stagger-card" style="grid-column: 1 / -1;">
+                            <button type="submit" class="btn-submit-purple">
+                                <i class="fa-solid fa-paper-plane"></i> <span data-i18n="btnSendCustom">تۆمارکردنی داواکاری تایبەت بە بودجە</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- فووتەری پڕۆفیشناڵی نووسینگە -->
+            <footer class="glass-panel site-footer">
+                <div class="footer-grid">
+                    <div class="footer-col">
+                        <h4><i class="fa-solid fa-building-shield" style="color:var(--color-props);"></i> <span data-i18n="brandName">عقاراتی شوشەیی VIP</span></h4>
+                        <p data-i18n="footerAbout">باشترین هەڵبژاردە بۆ کڕین، فرۆشتن و بەکرێدانی خانوو، ڤێلا، شوقە و زەوی بە متمانە و شەفافییەتی تەواو.</p>
+                    </div>
+                    <div class="footer-col">
+                        <h4><i class="fa-solid fa-location-dot" style="color:var(--color-search);"></i> <span data-i18n="footerAddrTitle">ناونیشان و کاتی کارکردن</span></h4>
+                        <ul>
+                            <li><i class="fa-solid fa-map-pin" style="color:#38bdf8;"></i> <span data-i18n="footerAddr">هەولێر - شەقامی سەرەکی گوڵان</span></li>
+                            <li><i class="fa-solid fa-clock" style="color:#34d399;"></i> <span data-i18n="footerHours">ڕۆژانە: ٩:٠٠ بەیانی تا ٩:٠٠ شەو</span></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4><i class="fa-solid fa-headset" style="color:var(--color-custom);"></i> <span data-i18n="footerContactTitle">پەیوەندی ڕاستەوخۆ</span></h4>
+                        <p style="direction:ltr; text-align:right; font-weight:800; color:#fff; font-size:1rem;">0751 728 3166</p>
+                        <div class="footer-contact-btns">
+                            <a href="tel:07517283166" class="btn-call-direct" style="padding:8px 14px;">
+                                <i class="fa-solid fa-phone-volume"></i> <span data-i18n="btnCall">تەلەفۆن</span>
+                            </a>
+                            <a href="https://wa.me/9647517283166" target="_blank" class="btn-whatsapp" style="padding:8px 14px;">
+                                <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btnWhatsApp">وەتسئەپ</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <span data-i18n="footerRights">© هەموو مافەکان پارێزراون بۆ نووسینگەی عقاراتی شوشەیی VIP</span>
+                    <span style="color:#38bdf8;">07517283166</span>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- شریتی خوارەوەی بەراوردکردن -->
+    <div id="compareDock" class="compare-dock">
+        <div style="font-weight:800; color:#38bdf8; font-size:0.9rem;"><i class="fa-solid fa-scale-balanced"></i> <span data-i18n="compareLbl">بەراوردکردن</span> (<span id="compareCount">0</span>/3):</div>
+        <div id="compareThumbs" class="compare-thumbs"></div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn-open-compare" onclick="openCompareModal()" data-i18n="btnCompareNow">بەراوردکردن ئێستا</button>
+            <button onclick="clearCompare()" style="background:rgba(244,63,94,0.2); border:1px solid #f43f5e; color:#fda4af; padding:8px 12px; border-radius:11px; cursor:pointer; font-weight:700;" data-i18n="btnClear">پاککردنەوە</button>
+        </div>
+    </div>
+
+    <!-- مۆداڵی ١: وردەکاری خانوو -->
+    <div id="detailsModal" class="modal-overlay" onclick="if(event.target===this) closeModals()">
+        <div class="glass-panel modal-details-card" id="detailsModalContent"></div>
+    </div>
+
+    <!-- مۆداڵی ٢: بەراوردکردنی خانووەکان -->
+    <div id="compareModal" class="modal-overlay" onclick="if(event.target===this) closeModals()">
+        <div class="glass-panel modal-compare-card" id="compareModalContent"></div>
+    </div>
+
+    <!-- پەنجەرەی گەورەکردنی وێنە بە تەواوی شاشە (Lightbox) -->
+    <div id="lightboxOverlay" class="lightbox-overlay" onclick="if(event.target===this) closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i></button>
+        <button class="lightbox-arrow lightbox-prev" onclick="stepLightbox(-1)"><i class="fa-solid fa-chevron-right"></i></button>
+        <img id="lightboxImg" class="lightbox-img" src="" alt="">
+        <button class="lightbox-arrow lightbox-next" onclick="stepLightbox(1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <div id="lightboxCounter" class="lightbox-counter">1 / 1</div>
+    </div>
+
+    <script>
+        const DIRECT_PHONE_LOCAL = '07517283166';
+        const DIRECT_PHONE_WA = '9647517283166';
+
+        function getTodayISO() { return new Date().toISOString().slice(0, 10); }
+        function getTomorrowISO() {
+            const d = new Date(); d.setDate(d.getDate() + 1);
+            return d.toISOString().slice(0, 10);
+        }
+
+        /* فەرهەنگی دوو زمانە (کوردی و عەرەبی) */
+        const i18n = {
+            ckb: {
+                brandName: "عقاراتی شوشەیی VIP",
+                splashWelcome: "بەخێربێیت بۆ سیستەمی پێشکەوتووی عەقارات...",
+                navProps: "خانووەکان",
+                navSearch: "گەڕان",
+                navSubmit: "سپاردن",
+                navCustom: "داواکاری",
+                titleProps: "١. لیستی خانوو و عقاراتەکان",
+                titleSearch: "٢. گەڕان و فلتەری زیرەک",
+                titleSubmit: "٣. سپاردنی موڵک بە نووسینگە",
+                titleCustom: "٤. داواکاری تایبەت بە بودجە",
+                favoritesBtn: "دڵخوازەکان",
+                currUsd: "دراو: دۆلار ($)",
+                currKurd: "دراو: دەفتەر و وەرەقە",
+                currIqd: "دراو: دیناری عێراقی",
+                propsHeading: "لیستی عقارات و خانووە بەردەستەکان",
+                favHeading: "❤️ لیستی عقاراتە دڵخوازەکانی تۆ",
+                showAllBtn: "پیشاندانی هەمووی",
+                badgeGreen: "بەشی سەوز",
+                badgeBlue: "بەشی شین",
+                badgeTeal: "بەشی فیرۆزەیی",
+                badgePurple: "بەشی مۆر",
+                catAll: "هەمووی",
+                catHouse: "خانوو",
+                catApt: "شوقە",
+                catVilla: "ڤێلا",
+                catLand: "زەوی",
+                catComm: "دوکان و بازرگانی",
+                searchSecHeading: "گەڕان، فلتەر و ڕیزبەندکردنی عقارات",
+                lblSearchTxt: "گەڕان (ناو، گەڕەک، یان کۆد)",
+                lblCity: "شار",
+                optAllCities: "هەموو شارەکان",
+                cityErbil: "هەولێر",
+                citySuli: "سلێمانی",
+                cityDuhok: "دهۆک",
+                cityKirkuk: "کەرکووک",
+                lblDealType: "جۆری مامەڵە",
+                optAllDeals: "هەمووی (فرۆشتن و کرێ)",
+                dealSale: "فرۆشتن",
+                dealRent: "کرێ",
+                lblCategory: "پۆلی عقار",
+                optAllCats: "هەموو جۆرەکان",
+                lblDeed: "جۆری تاپۆ / سند",
+                optAllDeeds: "هەمووی (تاپۆ و کارت)",
+                deedTapo: "تاپۆی فەرمی",
+                deedCard: "کارت / گرێبەست",
+                lblFacing: "ڕووی خانوو (ئاڕاستە)",
+                optAllFacing: "هەموو ئاڕاستەکان",
+                faceQibla: "ڕووی قیبلە",
+                faceCorner: "ڕوکن (دوو ڕوو)",
+                faceNorth: "باکوور",
+                faceEast: "ڕۆژهەڵات",
+                lblMaxPrice: "زۆرترین نرخ ($)",
+                lblSort: "ڕیزبەندکردن بەپێی",
+                sortNewest: "نوێترین عقار",
+                sortAsc: "هەرزانترین بۆ گرانترین",
+                sortDesc: "گرانترین بۆ هەرزانترین",
+                searchResultsLbl: "ئەنجامە دۆزراوەکان",
+                clearFilterBtn: "پاککردنەوەی فلتەر",
+                submitSecHeading: "موڵکەکەتمان پێ بسپێرە بۆ فرۆشتن یان کرێ",
+                lblOwnerName: "ناوی خاوەن موڵک *",
+                lblMobile: "ژمارەی مۆبایل / وەتسئەپ *",
+                lblPropTitle: "ناونیشان و جۆری موڵک *",
+                lblAskPrice: "نرخی داواکراو ($) *",
+                lblUploadImgs: "بارکردنی وێنەکانی موڵک (دەتوانیت تا ٤ وێنە هەڵبژێریت)",
+                uploadBtnTxt: "کلیک بکە بۆ هەڵبژاردنی وێنەکانی خانووەکەت",
+                uploadHint: "وێنەکان ڕاستەوخۆ دەنێردرێن بۆ بەڕێوەبەری نووسینگە (تا ٤ وێنە)",
+                btnSendOfficeWa: "تۆمارکردن و ئامادەکردنی نامەی وەتسئەپ",
+                waReadyTitle: "موڵکەکەت و وێنەکان بە سەرکەوتوویی تۆمار کران!",
+                waReadySub: "ئەم نامە ئامادەکراوە لە وەتسئەپ بنێرە بۆ خاوەن نووسینگە (07517283166) تا دەستبەجێ موڵکەکەت پەسەند و بڵاوبکرێتەوە:",
+                btnOpenWaSend: "ناردنی نامە لە وەتسئەپ (07517283166)",
+                customSecHeading: "داواکاری تایبەت — موڵکی دڵخوازت نەدۆزییەوە؟ ئێمە بۆتی دەدۆزینەوە",
+                lblYourName: "ناوی تۆ *",
+                wantBuy: "دەمەوێت بکڕم",
+                wantRent: "دەمەوێت بە کرێ بیگرم",
+                lblPrefLoc: "شار و گەڕەکی دڵخواز *",
+                lblMaxBudget: "زۆرترین بودجەی تۆ ($) *",
+                lblMoreNotes: "وردەکاری زیاتر (ڕووبەر، ژوور، تاپۆ)",
+                btnSendCustom: "تۆمارکردنی داواکاری تایبەت بە بودجە",
+                footerAbout: "باشترین هەڵبژاردە بۆ کڕین، فرۆشتن و بەکرێدانی خانوو، ڤێلا، شوقە و زەوی بە متمانە و شەفافییەتی تەواو.",
+                footerAddrTitle: "ناونیشان و کاتی کارکردن",
+                footerAddr: "هەولێر - شەقامی سەرەکی گوڵان",
+                footerHours: "ڕۆژانە: ٩:٠٠ بەیانی تا ٩:٠٠ شەو",
+                footerContactTitle: "پەیوەندی ڕاستەوخۆ",
+                btnCall: "تەلەفۆن",
+                btnWhatsApp: "وەتسئەپ",
+                footerRights: "© هەموو مافەکان پارێزراون بۆ نووسینگەی عقاراتی شوشەیی VIP",
+                compareLbl: "بەراوردکردن",
+                btnCompareNow: "بەراوردکردن ئێستا",
+                btnClear: "پاککردنەوە",
+                btnDetails: "وردەکاری و حجز",
+                btnOrder: "وەتسئەپ",
+                perMonth: "/ مانگ",
+                unitArea: "م²",
+                unitRooms: "ژوور",
+                unitBaths: "حەمام",
+                noProps: "هیچ عقارێک لەم بەشەدا نییە.",
+                noSearch: "هیچ عقارێک نەدۆزرایەوە بەپێی ئەم گەڕانە.",
+                zoomText: "گەورەکردن",
+                mapBtn: "شوێن لەسەر نەخشە (Google Maps)",
+                videoBtn: "سەیرکردنی ڤیدیۆی موڵک",
+                shareBtn: "کۆپیکردنی لینکی موڵک",
+                notesTitle: "تێبینی و مواسەفات:",
+                visitTitle: "حجزکردنی کاتی سەردانکردنی ئەم موڵکە",
+                visitSubmit: "تۆمارکردنی کاتی سەردان",
+                directWaBtn: "نامەی وەتسئەپ (07517283166)",
+                directCallBtn: "پەیوەندی ڕاستەوخۆ (07517283166)",
+                toastCopied: "لینکی ئەم موڵکە کۆپی کرا!",
+                toastMaxCmp: "دەتوانیت تەنها تا ٣ موڵک پێکەوە بەراورد بکەیت",
+                toastMinCmp: "تکایە لانیکەم ٢ موڵک هەڵبژێرە بۆ بەراوردکردن",
+                toastVisitOk: "کاتی سەردانەکەت بە سەرکەوتوویی حجز کرا!",
+                toastSubmitOk: "زانیاری و وێنەکانی موڵکەکەت تۆمار کران و نامەی وەتسئەپ ئامادەیە!",
+                toastCustomOk: "داواکارییە تایبەتەکەت تۆمار کرا! بە زوویی پەیوەندیت پێوە دەکەین",
+                toastMaxImgs: "دەتوانیت تەنها تا ٤ وێنە هەڵبژێریت",
+                cmpTitle: "بەراوردکردنی موڵکە هەڵبژێردراوەکان",
+                cmpSub: "بەراوردی وردی نرخ، نرخی مەتر دووجا، شار، تاپۆ و مواسەفات",
+                rowImg: "وێنە و کۆد", rowTitle: "ناونیشان", rowPrice: "نرخی گشتی", rowM2: "نرخی ١ مەتر²",
+                rowDeal: "جۆری مامەڵە", rowStatus: "دۆخی موڵک", rowCity: "شار", rowDeed: "تاپۆ / کارت",
+                rowFace: "ڕووی خانوو", rowCat: "پۆلی عقار", rowLoc: "شوێن", rowArea: "ڕووبەر",
+                rowRooms: "ژووری نوستن", rowBaths: "حەمام", rowAct: "کردار", viewDetailsBtn: "بینینی وردەکاری"
+            },
+            ar: {
+                brandName: "العقارات الزجاجية VIP",
+                splashWelcome: "مرحباً بك في نظام العقارات الاحترافي...",
+                navProps: "العقارات",
+                navSearch: "البحث",
+                navSubmit: "أضف عقارك",
+                navCustom: "طلب خاص",
+                titleProps: "١. قائمة المنازل والعقارات المتاحة",
+                titleSearch: "٢. البحث والفلترة الذكية",
+                titleSubmit: "٣. اعرض عقارك للبيع أو الإيجار",
+                titleCustom: "٤. طلب عقار خاص حسب ميزانيتك",
+                favoritesBtn: "المفضلة",
+                currUsd: "العملة: دولار ($)",
+                currKurd: "العملة: دفتر وورقة",
+                currIqd: "العملة: دينار عراقي",
+                propsHeading: "قائمة العقارات والمنازل المتاحة",
+                favHeading: "❤️ قائمة العقارات المفضلة لديك",
+                showAllBtn: "عرض الكل",
+                badgeGreen: "القسم الأخضر",
+                badgeBlue: "القسم الأزرق",
+                badgeTeal: "القسم الفيروزي",
+                badgePurple: "القسم البنفسجي",
+                catAll: "الكل",
+                catHouse: "منزل",
+                catApt: "شقة",
+                catVilla: "فيلا",
+                catLand: "أرض",
+                catComm: "تجاري ومحلات",
+                searchSecHeading: "البحث والفلترة والترتيب الذكي للعقارات",
+                lblSearchTxt: "بحث (الاسم، الحي، أو الكود)",
+                lblCity: "المدينة",
+                optAllCities: "جميع المدن",
+                cityErbil: "أربيل",
+                citySuli: "السليمانية",
+                cityDuhok: "دهوك",
+                cityKirkuk: "كركوك",
+                lblDealType: "نوع المعاملة",
+                optAllDeals: "الكل (بيع وإيجار)",
+                dealSale: "للبيع",
+                dealRent: "للإيجار",
+                lblCategory: "نوع العقار",
+                optAllCats: "جميع الأنواع",
+                lblDeed: "نوع السند / الطابو",
+                optAllDeeds: "الكل (طابو وكارت)",
+                deedTapo: "طابو صرف",
+                deedCard: "كارت / عقد",
+                lblFacing: "واجهة العقار",
+                optAllFacing: "جميع الواجهات",
+                faceQibla: "واجهة القبلة",
+                faceCorner: "ركن (واجهتين)",
+                faceNorth: "شمالية",
+                faceEast: "شرقية",
+                lblMaxPrice: "أعلى سعر ($)",
+                lblSort: "الترتيب حسب",
+                sortNewest: "أحدث العقارات",
+                sortAsc: "الأرخص إلى الأغلى",
+                sortDesc: "الأغلى إلى الأرخص",
+                searchResultsLbl: "نتائج البحث",
+                clearFilterBtn: "مسح الفلتر",
+                submitSecHeading: "اعرض عقارك لدينا للبيع أو الإيجار",
+                lblOwnerName: "اسم صاحب العقار *",
+                lblMobile: "رقم الهاتف / واتساب *",
+                lblPropTitle: "عنوان ونوع العقار *",
+                lblAskPrice: "السعر المطلوب ($) *",
+                lblUploadImgs: "رفع صور العقار (يمكنك اختيار حتى ٤ صور)",
+                uploadBtnTxt: "اضغط هنا لاختيار صور عقارك",
+                uploadHint: "تصل الصور مباشرة إلى إدارة المكتب (حد أقصى ٤ صور)",
+                btnSendOfficeWa: "تسجيل وتجهيز رسالة واتساب",
+                waReadyTitle: "تم تسجيل بيانات وصور عقارك بنجاح!",
+                waReadySub: "أرسل هذه الرسالة الجاهزة عبر واتساب إلى مدير المكتب (07517283166) لمراجعة ونشر عقارك فوراً:",
+                btnOpenWaSend: "إرسال الرسالة عبر واتساب (07517283166)",
+                customSecHeading: "طلب خاص — لم تجد العقار المناسب؟ سنبحث لك عنه",
+                lblYourName: "الاسم الكامل *",
+                wantBuy: "أرغب بالشراء",
+                wantRent: "أرغب بالإيجار",
+                lblPrefLoc: "المدينة والحي المفضل *",
+                lblMaxBudget: "أقصى ميزانية لديك ($) *",
+                lblMoreNotes: "تفاصيل إضافية (المساحة، الغرف، الطابو)",
+                btnSendCustom: "تسجيل الطلب الخاص حسب الميزانية",
+                footerAbout: "خيارك الأفضل لبيع وشراء وإيجار المنازل والفلل والشقق والأراضي بثقة وشفافية تامة.",
+                footerAddrTitle: "العنوان وساعات العمل",
+                footerAddr: "أربيل - شارع كولان الرئيسي",
+                footerHours: "يومياً: ٩:٠٠ صباحاً حتى ٩:٠٠ مساءً",
+                footerContactTitle: "التواصل المباشر",
+                btnCall: "اتصال",
+                btnWhatsApp: "واتساب",
+                footerRights: "© جميع الحقوق محفوظة لمكتب العقارات الزجاجية VIP",
+                compareLbl: "المقارنة",
+                btnCompareNow: "قارن الآن",
+                btnClear: "مسح",
+                btnDetails: "التفاصيل والحجز",
+                btnOrder: "واتساب",
+                perMonth: "/ شهرياً",
+                unitArea: "م²",
+                unitRooms: "غرف",
+                unitBaths: "حمام",
+                noProps: "لا توجد عقارات في هذا القسم حالياً.",
+                noSearch: "لم يتم العثور على عقارات مطابقة لهذا البحث.",
+                zoomText: "تكبير الصورة",
+                mapBtn: "الموقع على الخريطة (Google Maps)",
+                videoBtn: "مشاهدة فيديو العقار",
+                shareBtn: "نسخ رابط العقار",
+                notesTitle: "المواصفات والملاحظات:",
+                visitTitle: "حجز موعد لمعاينة هذا العقار",
+                visitSubmit: "تأكيد حجز الموعد",
+                directWaBtn: "رسالة واتساب (07517283166)",
+                directCallBtn: "اتصال مباشر (07517283166)",
+                toastCopied: "تم نسخ رابط العقار بنجاح!",
+                toastMaxCmp: "يمكنك مقارنة ٣ عقارات كحد أقصى في نفس الوقت",
+                toastMinCmp: "يرجى اختيار عقارين على الأقل للمقارنة",
+                toastVisitOk: "تم حجز موعد الزيارة بنجاح! سنتواصل معك قريباً",
+                toastSubmitOk: "تم تسجيل بيانات وصور عقارك وتجهيز رسالة واتساب!",
+                toastCustomOk: "تم تسجيل طلبك الخاص بنجاح! سنتواصل معك فور توفر طلبك",
+                toastMaxImgs: "يمكنك اختيار ٤ صور كحد أقصى",
+                cmpTitle: "مقارنة العقارات المختارة",
+                cmpSub: "مقارنة دقيقة للسعر وسعر المتر والمدينة والطابو والمواصفات",
+                rowImg: "الصورة والكود", rowTitle: "العنوان", rowPrice: "السعر الإجمالي", rowM2: "سعر المتر²",
+                rowDeal: "نوع المعاملة", rowStatus: "حالة العقار", rowCity: "المدينة", rowDeed: "الطابو / السند",
+                rowFace: "الواجهة", rowCat: "التصنيف", rowLoc: "الموقع", rowArea: "المساحة",
+                rowRooms: "غرف النوم", rowBaths: "الحمامات", rowAct: "إجراء", viewDetailsBtn: "عرض التفاصيل"
+            }
+        };
+
+        let currentLang = localStorage.getItem('vip_glass_lang') || 'ckb';
+        function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.ckb[key] || key; }
+
+        function translateValue(val) {
+            if (currentLang === 'ckb') return val;
+            const map = {
+                'فرۆشتن': 'للبيع', 'کرێ': 'للإيجار',
+                'خانوو': 'منزل', 'شوقە': 'شقة', 'ڤێلا': 'فيلا', 'زەوی': 'أرض', 'دوکان و بازرگانی': 'تجاري',
+                'هەولێر': 'أربيل', 'سلێمانی': 'السليمانية', 'دهۆک': 'دهوك', 'کەرکووک': 'كركوك',
+                'تاپۆ': 'طابو صرف', 'کارت': 'كارت',
+                'قیبلە': 'واجهة قبلة', 'ڕوکن': 'ركن', 'باکوور': 'شمالية', 'ڕۆژهەڵات': 'شرقية',
+                'بەردەستە': 'متاح', 'حجزکراوە': 'محجوز', 'فرۆشرا': 'تم البيع', 'بەکرێدرا': 'تم التأجير'
+            };
+            return map[val] || val;
+        }
+
+        const defaultProperties = [
+            {
+                id: 101,
+                title: "ڤێلای مۆدێرن ٣٥٠م بە مەلەوانگەوە",
+                price: 340000,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "قیبلە",
+                location: "هەولێر - گوندی ئیتاڵی ٢",
+                type: "فرۆشتن",
+                category: "ڤێلا",
+                area: 350,
+                rooms: 5,
+                baths: 4,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Erbil+Italian+Village+2",
+                videoUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
+                desc: "فول مواسەفات، مەلەوانگەی تایبەت، باخچەی گەورە، گەراجی دوو ئۆتۆمبێل، سەقف مەغریبی و تاپۆی فەرمی.",
+                images: [
+                    "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 102,
+                title: "ڤێلای شاهانە بە ئەساسی تەواوەوە",
+                price: 2200,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "ڕوکن",
+                location: "هەولێر - ئیمپایەر وۆرڵد",
+                type: "کرێ",
+                category: "ڤێلا",
+                area: 300,
+                rooms: 4,
+                baths: 4,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Empire+World+Erbil",
+                videoUrl: "",
+                desc: "بە کامل ئەساسی نوێی تورکی، کارەبا و ئاو و پاسەوانی ٢٤ کاتژمێری، ئامادەیە بۆ نیشتەجێبوون.",
+                images: [
+                    "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 103,
+                title: "خانووی ٢٠٠م تازە دروستکراو دوو نهۆم",
+                price: 165000,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "قیبلە",
+                location: "هەولێر - گەڕەکی بەختیاری",
+                type: "فرۆشتن",
+                category: "خانوو",
+                area: 200,
+                rooms: 4,
+                baths: 3,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Bakhtyari+Erbil",
+                videoUrl: "",
+                desc: "کۆڵانی ١٥ مەتری، ڕووی قیبلە، دەرەوەی مەڕمەڕ، هۆڵی کراوە و چێشتخانەی گەرم و سارد.",
+                images: [
+                    "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 104,
+                title: "خانووی ٢٥٠م پاک و خاوێن بۆ خێزان",
+                price: 850,
+                city: "سلێمانی",
+                deed: "تاپۆ",
+                facing: "باکوور",
+                location: "سلێمانی - گەڕەکی بەکرەجۆ",
+                type: "کرێ",
+                category: "خانوو",
+                area: 250,
+                rooms: 4,
+                baths: 2,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Bakrajo+Sulaymaniyah",
+                videoUrl: "",
+                desc: "خانوویەکی فراوان و ڕووناک، گەراجی سەیارە، حەوشەی فراوان و نزیک لە قوتابخانە و بازاڕ.",
+                images: [
+                    "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 105,
+                title: "شوقەی VIP ١٧٥م قاتی ١٤",
+                price: 118000,
+                city: "سلێمانی",
+                deed: "تاپۆ",
+                facing: "ڕۆژهەڵات",
+                location: "سلێمانی - دەروازە سیتی",
+                type: "فرۆشتن",
+                category: "شوقە",
+                area: 175,
+                rooms: 3,
+                baths: 2,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Darwaza+City+Sulaymaniyah",
+                videoUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
+                desc: "دیمەنێکی نایابی بەسەر شاردا هەیە، سیستەمی ساردی و گەرمی مەرکەزی و پارکی تایبەت بە ئۆتۆمبێل.",
+                images: [
+                    "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560448075-bb485b067938?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 106,
+                title: "شوقەی ١٣٠م بە ئەساسی مۆدێرنەوە",
+                price: 550,
+                city: "دهۆک",
+                deed: "کارت",
+                facing: "باکوور",
+                location: "دهۆک - ئاڤرۆ سیتی",
+                type: "کرێ",
+                category: "شوقە",
+                area: 130,
+                rooms: 2,
+                baths: 2,
+                status: "حجزکراوە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Avro+City+Duhok",
+                videoUrl: "",
+                desc: "شوقەیەکی ئارام و پاک بە ئەساسی تەواوەوە، خزمەتگوزاری ٢٤ کاتژمێری.",
+                images: [
+                    "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 107,
+                title: "زەوی ٢٥٠م ڕوکن بۆ نیشتەجێبوون",
+                price: 92000,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "ڕوکن",
+                location: "هەولێر - نزیک شەقامی ١٥٠ مەتری",
+                type: "فرۆشتن",
+                category: "زەوی",
+                area: 250,
+                rooms: 0,
+                baths: 0,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=150m+Ring+Road+Erbil",
+                videoUrl: "",
+                desc: "پارچە زەوییەکی نایابی ڕوکن لەسەر دوو شەقامی ١٥ مەتری، تاپۆی فەرمییە و ئامادەیە بۆ دروستکردن.",
+                images: [
+                    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 108,
+                title: "زەوی ١٠٠٠م بۆ باخ و پڕۆژەی گەشتیاری",
+                price: 75000,
+                city: "سلێمانی",
+                deed: "کارت",
+                facing: "ڕۆژهەڵات",
+                location: "سلێمانی - ناوچەی سیتەک",
+                type: "فرۆشتن",
+                category: "زەوی",
+                area: 1000,
+                rooms: 0,
+                baths: 0,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Sitak+Sulaymaniyah",
+                videoUrl: "",
+                desc: "لە ناوچەیەکی سەوز و فێنکدایە، ڕێگای قیرتاوکراوی هەیە و بیری ئاو و کارەبای لێ نزیکە.",
+                images: [
+                    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1516156008625-3a9d6067fab5?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 109,
+                title: "ئۆفیسی بازرگانی ١١٠م بە دیزاینی شوشەیی",
+                price: 1200,
+                city: "هەولێر",
+                deed: "تاپۆ",
+                facing: "قیبلە",
+                location: "هەولێر - شەقامی گوڵان",
+                type: "کرێ",
+                category: "دوکان و بازرگانی",
+                area: 110,
+                rooms: 3,
+                baths: 1,
+                status: "بەردەستە",
+                closedDate: "",
+                mapUrl: "https://maps.google.com/?q=Gulan+Street+Erbil",
+                videoUrl: "",
+                desc: "گونجاوە بۆ کۆمپانیا، کلینیک یان نووسینگەی ئەندازیاری، مەوقیعی سەرەکی و مەسعەد و پارکی تێدایە.",
+                images: [
+                    "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80"
+                ]
+            },
+            {
+                id: 110,
+                title: "دوکانی بازرگانی ٨٥م لەسەر شەقامی گشتی",
+                price: 145000,
+                city: "کەرکووک",
+                deed: "تاپۆ",
+                facing: "ڕوکن",
+                location: "کەرکووک - شەقامی قودس",
+                type: "فرۆشتن",
+                category: "دوکان و بازرگانی",
+                area: 85,
+                rooms: 1,
+                baths: 1,
+                status: "فرۆشرا",
+                closedDate: getTodayISO(),
+                mapUrl: "https://maps.google.com/?q=Kirkuk",
+                videoUrl: "",
+                desc: "شوێنێکی زۆر قەرەباڵغ و بازرگانی، واجهەی شوشەیی بەرز و مەخزەنی سەرەوە.",
+                images: [
+                    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=900&q=80"
+                ]
+            }
+        ];
+
+        if (localStorage.getItem('vip_glass_demo_ver') !== 'v3') {
+            localStorage.setItem('vip_glass_estate_props', JSON.stringify(defaultProperties));
+            localStorage.setItem('vip_glass_demo_ver', 'v3');
+        }
+
+        let properties = [];
+        let favorites = [];
+        let compareIds = [];
+        let selectedSubmitImages = [];
+        let officePhone = DIRECT_PHONE_WA;
+        let activeSectionId = 'sec-props';
+        let quickPropCategory = 'all';
+        let filterFavOnly = false;
+        let entranceStarted = false;
+        let currentGalleryImages = [];
+        let currentGalleryIndex = 0;
+
+        function getPropImages(p) {
+            if (Array.isArray(p.images) && p.images.length > 0) return p.images;
+            if (p.image) return [p.image];
+            return ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80"];
+        }
+
+        function inferCity(p) {
+            if (p.city) return p.city;
+            const txt = (p.location || '') + ' ' + (p.title || '');
+            if (txt.includes('سلێمانی')) return 'سلێمانی';
+            if (txt.includes('دهۆک')) return 'دهۆک';
+            if (txt.includes('کەرکووک') || txt.includes('کەرکوک')) return 'کەرکووک';
+            return 'هەولێر';
+        }
+
+        function inferDeed(p) {
+            if (p.deed) return p.deed;
+            const txt = (p.desc || '') + ' ' + (p.title || '');
+            return txt.includes('کارت') ? 'کارت' : 'تاپۆ';
+        }
+
+        function inferFacing(p) {
+            if (p.facing) return p.facing;
+            const txt = (p.desc || '') + ' ' + (p.title || '');
+            if (txt.includes('ڕوکن') || txt.includes('روکن')) return 'ڕوکن';
+            if (txt.includes('باکوور')) return 'باکوور';
+            if (txt.includes('ڕۆژهەڵات')) return 'ڕۆژهەڵات';
+            return 'قیبلە';
+        }
+
+        function loadPublicData() {
+            const stored = JSON.parse(localStorage.getItem('vip_glass_estate_props'));
+            properties = (stored || defaultProperties).map(p => ({
+                ...p,
+                city: inferCity(p),
+                deed: inferDeed(p),
+                facing: inferFacing(p),
+                status: p.status || 'بەردەستە',
+                closedDate: p.closedDate || '',
+                images: getPropImages(p),
+                mapUrl: p.mapUrl || '',
+                videoUrl: p.videoUrl || ''
+            }));
+            if (!stored) localStorage.setItem('vip_glass_estate_props', JSON.stringify(properties));
+            favorites = JSON.parse(localStorage.getItem('vip_glass_estate_favs')) || [];
+            officePhone = localStorage.getItem('vip_glass_office_phone') || DIRECT_PHONE_WA;
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('vip_glass_lang', lang);
+            document.documentElement.lang = lang;
+
+            document.getElementById('langBtnCkb').classList.toggle('active', lang === 'ckb');
+            document.getElementById('langBtnAr').classList.toggle('active', lang === 'ar');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.innerText = i18n[lang][key];
+                }
+            });
+
+            updateActiveBreadcrumb();
+            document.getElementById('propsSectionHeading').innerText = filterFavOnly ? t('favHeading') : t('propsHeading');
+            renderProperties();
+            renderCompareDock();
+        }
+
+        function updateActiveBreadcrumb() {
+            const map = {
+                'sec-props': 'titleProps',
+                'sec-search': 'titleSearch',
+                'sec-submit': 'titleSubmit',
+                'sec-custom': 'titleCustom'
+            };
+            document.getElementById('activeSectionLabel').innerText = t(map[activeSectionId] || 'titleProps');
+        }
+
+        function showToast(text) {
+            const box = document.getElementById('toastBox');
+            box.innerText = text;
+            box.classList.add('show');
+            setTimeout(() => box.classList.remove('show'), 2800);
+        }
+
+        function startEntranceAnimation() {
+            if (entranceStarted) return;
+            entranceStarted = true;
+
+            const overlay = document.getElementById('splashOverlay');
+            const splashLogo = document.getElementById('splashLogoBox');
+            const splashText = document.getElementById('splashText');
+            const dockedLogo = document.getElementById('dockedLogo');
+            const appShell = document.getElementById('appShell');
+            const menuRail = document.getElementById('expandMenuRail');
+
+            const fromRect = splashLogo.getBoundingClientRect();
+            const toRect = dockedLogo.getBoundingClientRect();
+            const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+            const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+            const scale = toRect.width / fromRect.width;
+
+            splashText.classList.add('hide');
+            splashLogo.classList.add('flying');
+            splashLogo.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+
+            const originX = toRect.left + toRect.width / 2;
+            const originY = toRect.top + toRect.height / 2;
+            appShell.style.clipPath = `circle(0% at ${originX}px ${originY}px)`;
+            
+            setTimeout(() => {
+                appShell.style.clipPath = `circle(160% at ${originX}px ${originY}px)`;
+                appShell.classList.add('revealed');
+            }, 220);
+
+            setTimeout(() => {
+                dockedLogo.classList.add('visible');
+                overlay.classList.add('fade-out');
+                menuRail.classList.add('stretched');
+                setTimeout(() => {
+                    updateMirrorCircle();
+                    checkSharedUrlParam();
+                }, 260);
+            }, 720);
+        }
+
+        function checkSharedUrlParam() {
+            const params = new URLSearchParams(window.location.search);
+            const propParam = parseInt(params.get('prop'));
+            if (propParam && properties.some(p => p.id === propParam)) {
+                openPropertyDetails(propParam);
+            }
+        }
+
+        function updateMirrorCircle() {
+            const mirrorCircle = document.getElementById('navMirrorCircle');
+            const activeLi = document.querySelector('#navList li.active');
+            if (!activeLi || !mirrorCircle) return;
+            const color = activeLi.getAttribute('data-color') || '#10b981';
+            document.getElementById('crumbDot').style.color = color;
+            mirrorCircle.style.top = `${activeLi.offsetTop + (activeLi.offsetHeight - mirrorCircle.offsetHeight) / 2}px`;
+            mirrorCircle.style.left = `${activeLi.offsetLeft + (activeLi.offsetWidth - mirrorCircle.offsetWidth) / 2}px`;
+        }
+
+        window.addEventListener('resize', updateMirrorCircle);
+
+        function switchSection(targetId) {
+            if (targetId === activeSectionId) return;
+            const currentView = document.getElementById(`view-${activeSectionId}`);
+            const nextView = document.getElementById(`view-${targetId}`);
+            const targetLi = document.querySelector(`#navList li[data-target="${targetId}"]`);
+            if (!nextView || !targetLi) return;
+
+            document.querySelectorAll('#navList li').forEach(li => li.classList.remove('active'));
+            targetLi.classList.add('active');
+            activeSectionId = targetId;
+            updateActiveBreadcrumb();
+            updateMirrorCircle();
+
+            if (currentView) {
+                currentView.classList.remove('is-visible');
+                currentView.classList.add('is-leaving');
+                setTimeout(() => {
+                    currentView.classList.remove('is-leaving');
+                    nextView.classList.add('is-visible');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 210);
+            } else {
+                nextView.classList.add('is-visible');
+            }
+        }
+
+        function formatCurrency(usdPrice) {
+            const mode = document.getElementById('currencyMode').value;
+            const num = Number(usdPrice) || 0;
+            if (mode === 'IQD') return Math.round(num * 1500).toLocaleString() + ' د.ع';
+            if (mode === 'KURD') {
+                const dWord = currentLang === 'ar' ? 'دفتر' : 'دەفتەر';
+                const wWord = currentLang === 'ar' ? 'ورقة' : 'وەرەقە';
+                if (num >= 10000) {
+                    const daftar = Math.floor(num / 10000);
+                    const waraqa = Math.round((num % 10000) / 100);
+                    return waraqa > 0 ? `${daftar} ${dWord} و ${waraqa} ${wWord}` : `${daftar} ${dWord}`;
+                }
+                return `${Math.round(num / 100)} ${wWord}`;
+            }
+            return '$' + num.toLocaleString();
+        }
+
+        function logPropertyInquiry(propId) {
+            const p = properties.find(x => x.id === propId);
+            if (!p) return;
+            const inquiries = JSON.parse(localStorage.getItem('vip_glass_estate_inquiries')) || [];
+            inquiries.unshift({
+                id: Date.now(), propId: p.id, propTitle: p.title, propPrice: p.price,
+                date: getTodayISO(), time: new Date().toTimeString().slice(0, 5)
+            });
+            localStorage.setItem('vip_glass_estate_inquiries', JSON.stringify(inquiries));
+        }
+
+        function sharePropertyLink(id) {
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = `${baseUrl}?prop=${id}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(() => showToast(t('toastCopied')));
+            } else {
+                prompt(t('shareBtn') + ':', shareUrl);
+            }
+        }
+
+        function toggleCompare(id) {
+            if (compareIds.includes(id)) {
+                compareIds = compareIds.filter(x => x !== id);
+            } else {
+                if (compareIds.length >= 3) {
+                    showToast(t('toastMaxCmp'));
+                    return;
+                }
+                compareIds.push(id);
+            }
+            renderCompareDock();
+            renderProperties();
+        }
+
+        function clearCompare() {
+            compareIds = [];
+            renderCompareDock();
+            renderProperties();
+        }
+
+        function renderCompareDock() {
+            const dock = document.getElementById('compareDock');
+            const thumbs = document.getElementById('compareThumbs');
+            document.getElementById('compareCount').innerText = compareIds.length;
+
+            if (compareIds.length === 0) {
+                dock.classList.remove('show');
+                return;
+            }
+            dock.classList.add('show');
+            thumbs.innerHTML = compareIds.map(id => {
+                const p = properties.find(x => x.id === id);
+                if (!p) return '';
+                return `
+                    <div class="compare-thumb-chip">
+                        <img src="${getPropImages(p)[0]}" alt="">
+                        <span>#RE-${p.id}</span>
+                        <button onclick="toggleCompare(${p.id})"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCompareModal() {
+            if (compareIds.length < 2) {
+                showToast(t('toastMinCmp'));
+                return;
+            }
+            const list = compareIds.map(id => properties.find(x => x.id === id)).filter(Boolean);
+            const content = document.getElementById('compareModalContent');
+            const cols = (fn) => list.map(p => `<td>${fn(p)}</td>`).join('');
+
+            content.innerHTML = `
+                <button class="close-modal" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button>
+                <h3 style="color:var(--color-search); margin-bottom:6px;"><i class="fa-solid fa-scale-balanced"></i> ${t('cmpTitle')}</h3>
+                <p style="font-size:0.85rem; color:#94a3b8;">${t('cmpSub')}</p>
+                <div class="compare-table-wrap">
+                    <table class="compare-table">
+                        <tbody>
+                            <tr><td>${t('rowImg')}</td>${cols(p => `<img src="${getPropImages(p)[0]}"><br><strong style="color:#38bdf8;">#RE-${p.id}</strong>`)}</tr>
+                            <tr><td>${t('rowTitle')}</td>${cols(p => `<strong>${p.title}</strong>`)}</tr>
+                            <tr><td>${t('rowPrice')}</td>${cols(p => `<strong style="color:var(--color-props); font-size:1.05rem;">${formatCurrency(p.price)}</strong>`)}</tr>
+                            <tr><td>${t('rowM2')}</td>${cols(p => p.area > 0 ? `<strong style="color:#fcd34d;">$${Math.round(p.price / p.area).toLocaleString()} / ${t('unitArea')}</strong>` : '-')}</tr>
+                            <tr><td>${t('rowDeal')}</td>${cols(p => translateValue(p.type))}</tr>
+                            <tr><td>${t('rowStatus')}</td>${cols(p => translateValue(p.status))}</tr>
+                            <tr><td>${t('rowCity')}</td>${cols(p => translateValue(p.city))}</tr>
+                            <tr><td>${t('rowDeed')}</td>${cols(p => `<strong style="color:#6ee7b7;">${translateValue(p.deed)}</strong>`)}</tr>
+                            <tr><td>${t('rowFace')}</td>${cols(p => translateValue(p.facing))}</tr>
+                            <tr><td>${t('rowCat')}</td>${cols(p => translateValue(p.category))}</tr>
+                            <tr><td>${t('rowLoc')}</td>${cols(p => p.location)}</tr>
+                            <tr><td>${t('rowArea')}</td>${cols(p => `${p.area} ${t('unitArea')}`)}</tr>
+                            <tr><td>${t('rowRooms')}</td>${cols(p => `${p.rooms} ${t('unitRooms')}`)}</tr>
+                            <tr><td>${t('rowBaths')}</td>${cols(p => `${p.baths || 0}`)}</tr>
+                            <tr><td>${t('rowAct')}</td>${cols(p => `<button class="btn-details" style="padding:7px 14px;" onclick="closeModals(); openPropertyDetails(${p.id});">${t('viewDetailsBtn')}</button>`)}</tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('compareModal').classList.add('active');
+        }
+
+        function buildPropertyCardHTML(p) {
+            const imgs = getPropImages(p);
+            const badgeClass = p.type === 'فرۆشتن' ? 'badge-sale' : 'badge-rent';
+            const isFav = favorites.includes(p.id);
+            const isCmp = compareIds.includes(p.id);
+            const isClosed = p.status === 'فرۆشرا' || p.status === 'بەکرێدرا';
+            const isReserved = p.status === 'حجزکراوە';
+            const displayPrice = formatCurrency(p.price);
+            const perM2 = (p.area > 0 && p.type === 'فرۆشتن') ? `$${Math.round(p.price / p.area).toLocaleString()} / ${t('unitArea')}` : '';
+            const waText = encodeURIComponent(`سڵاو، زانیاریم دەوێت لەسەر کۆدی (#RE-${p.id}): ${p.title} لە (${p.location}) بە نرخی ($${p.price.toLocaleString()})`);
+
+            let statusRibbon = '';
+            if (isClosed) statusRibbon = `<span class="badge-status-ribbon ribbon-sold">${translateValue(p.status)}</span>`;
+            else if (isReserved) statusRibbon = `<span class="badge-status-ribbon ribbon-reserved">${translateValue(p.status)}</span>`;
+
+            return `
+                <div class="prop-card stagger-card ${isClosed ? 'is-sold' : ''} ${isReserved ? 'is-reserved' : ''}">
+                    <div class="prop-img-wrap" onclick="openPropertyDetails(${p.id})">
+                        <img src="${imgs[0]}" alt="${p.title}">
+                        <span class="prop-type-badge ${badgeClass}">${translateValue(p.type)}</span>
+                        ${statusRibbon}
+
+                        <div class="card-floating-tools">
+                            <button class="btn-img-tool ${isFav ? 'fav-active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${p.id})">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
+                            <button class="btn-img-tool ${isCmp ? 'cmp-active' : ''}" onclick="event.stopPropagation(); toggleCompare(${p.id})">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </button>
+                            <button class="btn-img-tool" onclick="event.stopPropagation(); sharePropertyLink(${p.id})">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </button>
+                        </div>
+
+                        <span class="prop-code-badge">#RE-${p.id}</span>
+                        <div class="prop-media-badges">
+                            ${imgs.length > 1 ? `<span class="media-pill"><i class="fa-solid fa-images"></i> ${imgs.length}</span>` : ''}
+                            ${p.videoUrl ? `<span class="media-pill" style="color:#fda4af;"><i class="fa-solid fa-play"></i></span>` : ''}
+                            ${p.mapUrl ? `<span class="media-pill" style="color:#38bdf8;"><i class="fa-solid fa-map-pin"></i></span>` : ''}
+                            <span class="media-pill">${translateValue(p.category)}</span>
+                        </div>
+                    </div>
+                    <div class="prop-body">
+                        <div>
+                            <div class="price-row">
+                                <div class="prop-price">${displayPrice} ${p.type === 'کرێ' ? `<small style="font-size:0.78rem; color:#cbd5e1;">${t('perMonth')}</small>` : ''}</div>
+                                ${perM2 ? `<span class="price-per-m2">${perM2}</span>` : ''}
+                            </div>
+                            <div class="prop-title" onclick="openPropertyDetails(${p.id})">${p.title}</div>
+                            <div class="prop-loc"><i class="fa-solid fa-location-dot" style="color:var(--color-props);"></i> ${p.location}</div>
+
+                            <div class="prop-meta-tags">
+                                <span class="meta-tag"><i class="fa-solid fa-city"></i> ${translateValue(p.city)}</span>
+                                <span class="meta-tag meta-tag-deed"><i class="fa-solid fa-file-shield"></i> ${translateValue(p.deed)}</span>
+                                <span class="meta-tag meta-tag-face"><i class="fa-solid fa-compass"></i> ${translateValue(p.facing)}</span>
+                            </div>
+
+                            <div class="prop-specs">
+                                <span><i class="fa-solid fa-vector-square"></i> ${p.area} ${t('unitArea')}</span>
+                                <span><i class="fa-solid fa-bed"></i> ${p.rooms} ${t('unitRooms')}</span>
+                                <span><i class="fa-solid fa-bath"></i> ${p.baths || 0} ${t('unitBaths')}</span>
+                            </div>
+                        </div>
+                        <div class="prop-actions">
+                            <button class="btn-details" onclick="openPropertyDetails(${p.id})">
+                                <i class="fa-solid fa-expand"></i> ${t('btnDetails')}
+                            </button>
+                            <a href="https://wa.me/${officePhone}?text=${waText}" target="_blank" class="btn-whatsapp" onclick="logPropertyInquiry(${p.id})">
+                                <i class="fa-brands fa-whatsapp"></i> ${t('btnOrder')}
+                            </a>
+                            <a href="tel:${DIRECT_PHONE_LOCAL}" class="btn-call-direct" title="${DIRECT_PHONE_LOCAL}">
+                                <i class="fa-solid fa-phone"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProperties() {
+            const propsContainer = document.getElementById('propertiesContainer');
+            const searchContainer = document.getElementById('searchResultsContainer');
+            document.getElementById('favCount').innerText = favorites.length;
+
+            const catalogList = properties.filter(p => {
+                const matchQuickCat = (quickPropCategory === 'all') || (p.category === quickPropCategory);
+                const matchFav = !filterFavOnly || favorites.includes(p.id);
+                return matchQuickCat && matchFav;
+            });
+
+            propsContainer.innerHTML = catalogList.length
+                ? catalogList.map(buildPropertyCardHTML).join('')
+                : `<div class="glass-panel" style="grid-column:1/-1; padding:30px; text-align:center; color:#94a3b8;">${t('noProps')}</div>`;
+
+            const searchVal = document.getElementById('filterSearch').value.toLowerCase();
+            const cityVal = document.getElementById('filterCity').value;
+            const typeVal = document.getElementById('filterType').value;
+            const catVal = document.getElementById('filterCategory').value;
+            const deedVal = document.getElementById('filterDeed').value;
+            const facingVal = document.getElementById('filterFacing').value;
+            const maxPriceVal = parseFloat(document.getElementById('filterMaxPrice').value);
+            const sortVal = document.getElementById('filterSort').value;
+
+            let searchFiltered = properties.filter(p => {
+                const codeStr = `re-${p.id}`;
+                const matchSearch = p.title.toLowerCase().includes(searchVal) || p.location.toLowerCase().includes(searchVal) || codeStr.includes(searchVal);
+                const matchCity = (cityVal === 'all') || (p.city === cityVal);
+                const matchType = (typeVal === 'all') || (p.type === typeVal);
+                const matchCat = (catVal === 'all') || (p.category === catVal);
+                const matchDeed = (deedVal === 'all') || (p.deed === deedVal);
+                const matchFacing = (facingVal === 'all') || (p.facing === facingVal);
+                const matchPrice = isNaN(maxPriceVal) || (p.price <= maxPriceVal);
+                return matchSearch && matchCity && matchType && matchCat && matchDeed && matchFacing && matchPrice;
+            });
+
+            if (sortVal === 'priceAsc') searchFiltered.sort((a, b) => a.price - b.price);
+            else if (sortVal === 'priceDesc') searchFiltered.sort((a, b) => b.price - a.price);
+            else searchFiltered.sort((a, b) => b.id - a.id);
+
+            document.getElementById('searchCountBadge').innerText = searchFiltered.length;
+            searchContainer.innerHTML = searchFiltered.length
+                ? searchFiltered.map(buildPropertyCardHTML).join('')
+                : `<div class="glass-panel" style="grid-column:1/-1; padding:30px; text-align:center; color:#94a3b8;">${t('noSearch')}</div>`;
+        }
+
+        function resetSearchFilters() {
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('filterCity').value = 'all';
+            document.getElementById('filterType').value = 'all';
+            document.getElementById('filterCategory').value = 'all';
+            document.getElementById('filterDeed').value = 'all';
+            document.getElementById('filterFacing').value = 'all';
+            document.getElementById('filterMaxPrice').value = '';
+            document.getElementById('filterSort').value = 'newest';
+            renderProperties();
+        }
+
+        function setQuickCategory(cat, onlyFav, btnEl) {
+            quickPropCategory = cat;
+            filterFavOnly = onlyFav;
+            document.getElementById('propsSectionHeading').innerText = onlyFav ? t('favHeading') : t('propsHeading');
+            document.querySelectorAll('#quickCatPills .pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            else document.querySelector('#quickCatPills .pill-btn')?.classList.add('active');
+            renderProperties();
+        }
+
+        function openFavoritesView() {
+            setQuickCategory('all', true);
+            switchSection('sec-props');
+        }
+
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+            else favorites.push(id);
+            localStorage.setItem('vip_glass_estate_favs', JSON.stringify(favorites));
+            renderProperties();
+        }
+
+        /* ئەلبوومی چەند وێنەیی + گەورەکردنی تەواوی شاشە (Lightbox) */
+        function setGallerySlide(idx) {
+            if (!currentGalleryImages.length) return;
+            currentGalleryIndex = (idx + currentGalleryImages.length) % currentGalleryImages.length;
+            const mainImg = document.getElementById('galleryMainImg');
+            const counter = document.getElementById('galleryCounter');
+            if (mainImg) mainImg.src = currentGalleryImages[currentGalleryIndex];
+            if (counter) counter.innerText = `${currentGalleryIndex + 1} / ${currentGalleryImages.length}`;
+            document.querySelectorAll('#galleryThumbs img').forEach((img, i) => {
+                img.classList.toggle('active', i === currentGalleryIndex);
+            });
+        }
+
+        function openLightbox(idx) {
+            if (!currentGalleryImages.length) return;
+            currentGalleryIndex = (idx + currentGalleryImages.length) % currentGalleryImages.length;
+            document.getElementById('lightboxImg').src = currentGalleryImages[currentGalleryIndex];
+            document.getElementById('lightboxCounter').innerText = `${currentGalleryIndex + 1} / ${currentGalleryImages.length}`;
+            document.getElementById('lightboxOverlay').classList.add('active');
+        }
+
+        function stepLightbox(delta) {
+            openLightbox(currentGalleryIndex + delta);
+            setGallerySlide(currentGalleryIndex);
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxOverlay').classList.remove('active');
+        }
+
+        function openPropertyDetails(id) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+            currentGalleryImages = getPropImages(p);
+            currentGalleryIndex = 0;
+
+            const modal = document.getElementById('detailsModal');
+            const content = document.getElementById('detailsModalContent');
+            const waText = encodeURIComponent(`سڵاو، دەمەوێت سەردانی ئەم موڵکە بکەم (#RE-${p.id}): ${p.title}`);
+            const perM2Text = (p.area > 0 && p.type === 'فرۆشتن') ? `${t('rowM2')}: $${Math.round(p.price / p.area).toLocaleString()}` : '';
+
+            const thumbsHTML = currentGalleryImages.length > 1
+                ? `<div class="gallery-thumbs" id="galleryThumbs">${currentGalleryImages.map((src, i) => `<img src="${src}" class="${i===0?'active':''}" onclick="setGallerySlide(${i})">`).join('')}</div>`
+                : '';
+
+            content.innerHTML = `
+                <button class="close-modal" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button>
+                <div class="gallery-stage">
+                    <img id="galleryMainImg" src="${currentGalleryImages[0]}" alt="${p.title}" onclick="openLightbox(currentGalleryIndex)">
+                    <button class="gallery-zoom-btn" onclick="openLightbox(currentGalleryIndex)">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i> ${t('zoomText')}
+                    </button>
+                    ${currentGalleryImages.length > 1 ? `
+                        <button class="gallery-nav-btn gallery-prev" onclick="setGallerySlide(currentGalleryIndex - 1)"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button class="gallery-nav-btn gallery-next" onclick="setGallerySlide(currentGalleryIndex + 1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span class="gallery-counter" id="galleryCounter">1 / ${currentGalleryImages.length}</span>
+                    ` : ''}
+                </div>
+                ${thumbsHTML}
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                    <span class="badge-color" style="background:rgba(16,185,129,0.2); color:var(--color-props);">#RE-${p.id} | ${translateValue(p.type)} | ${translateValue(p.status)}</span>
+                    <div style="text-align:left;">
+                        <h2 style="color:var(--color-props);">${formatCurrency(p.price)}</h2>
+                        ${perM2Text ? `<small style="color:#94a3b8;">${perM2Text}</small>` : ''}
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom:6px;">${p.title}</h3>
+                <p style="color:#94a3b8; margin-bottom:12px;"><i class="fa-solid fa-location-dot"></i> ${p.location}</p>
+
+                <div class="prop-meta-tags" style="margin-bottom:14px;">
+                    <span class="meta-tag"><i class="fa-solid fa-city"></i> ${t('rowCity')}: ${translateValue(p.city)}</span>
+                    <span class="meta-tag meta-tag-deed"><i class="fa-solid fa-file-shield"></i> ${t('rowDeed')}: ${translateValue(p.deed)}</span>
+                    <span class="meta-tag meta-tag-face"><i class="fa-solid fa-compass"></i> ${t('rowFace')}: ${translateValue(p.facing)}</span>
+                </div>
+
+                <div class="modal-media-links">
+                    ${p.mapUrl ? `<a href="${p.mapUrl}" target="_blank" class="btn-media-link btn-map"><i class="fa-solid fa-map-location-dot"></i> ${t('mapBtn')}</a>` : ''}
+                    ${p.videoUrl ? `<a href="${p.videoUrl}" target="_blank" class="btn-media-link btn-video"><i class="fa-solid fa-circle-play"></i> ${t('videoBtn')}</a>` : ''}
+                    <button class="btn-media-link btn-share" onclick="sharePropertyLink(${p.id})"><i class="fa-solid fa-link"></i> ${t('shareBtn')}</button>
+                </div>
+
+                <div class="prop-specs" style="font-size:0.92rem;">
+                    <span><i class="fa-solid fa-vector-square"></i> ${p.area} ${t('unitArea')}</span>
+                    <span><i class="fa-solid fa-bed"></i> ${p.rooms} ${t('unitRooms')}</span>
+                    <span><i class="fa-solid fa-bath"></i> ${p.baths || 0} ${t('unitBaths')}</span>
+                    <span><i class="fa-solid fa-layer-group"></i> ${translateValue(p.category)}</span>
+                </div>
+
+                <p style="line-height:1.8; color:#e2e8f0; margin-bottom:16px; background:rgba(255,255,255,0.04); padding:14px; border-radius:12px;">
+                    <strong>${t('notesTitle')}</strong><br>${p.desc || '-'}
+                </p>
+
+                <div class="visit-booking-box">
+                    <h4 style="color:#38bdf8; margin-bottom:12px;"><i class="fa-solid fa-calendar-check"></i> ${t('visitTitle')}</h4>
+                    <form onsubmit="bookPropertyVisit(event, ${p.id})" class="grid-filters" style="gap:10px;">
+                        <input type="text" id="visitName" class="glass-input" required placeholder="${t('lblYourName')}">
+                        <input type="tel" id="visitPhone" class="glass-input" required placeholder="0750 / 0770 ...">
+                        <input type="date" id="visitDate" class="glass-input" required value="${getTomorrowISO()}">
+                        <select id="visitTime" class="glass-input">
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="12:00 PM">12:00 PM</option>
+                            <option value="03:00 PM">03:00 PM</option>
+                            <option value="05:00 PM">05:00 PM</option>
+                        </select>
+                        <button type="submit" class="btn-open-compare" style="grid-column:1/-1; padding:11px;">
+                            <i class="fa-solid fa-clock"></i> ${t('visitSubmit')}
+                        </button>
+                    </form>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <a href="https://wa.me/${officePhone}?text=${waText}" target="_blank" onclick="logPropertyInquiry(${p.id})" class="btn-whatsapp" style="padding:12px; font-size:0.95rem;">
+                        <i class="fa-brands fa-whatsapp"></i> ${t('directWaBtn')}
+                    </a>
+                    <a href="tel:${DIRECT_PHONE_LOCAL}" class="btn-call-direct" style="padding:12px; font-size:0.95rem;">
+                        <i class="fa-solid fa-phone-volume"></i> ${t('directCallBtn')}
+                    </a>
+                </div>
+            `;
+            modal.classList.add('active');
+        }
+
+        function bookPropertyVisit(e, propId) {
+            e.preventDefault();
+            const p = properties.find(x => x.id === propId);
+            if (!p) return;
+            const visits = JSON.parse(localStorage.getItem('vip_glass_estate_visits')) || [];
+            visits.unshift({
+                id: Date.now(), propId: p.id, propTitle: p.title,
+                visitorName: document.getElementById('visitName').value,
+                visitorPhone: document.getElementById('visitPhone').value,
+                visitDate: document.getElementById('visitDate').value,
+                visitTime: document.getElementById('visitTime').value,
+                dateCreated: getTodayISO()
+            });
+            localStorage.setItem('vip_glass_estate_visits', JSON.stringify(visits));
+            e.target.reset();
+            showToast(t('toastVisitOk'));
+        }
+
+        function closeModals() {
+            document.getElementById('detailsModal').classList.remove('active');
+            document.getElementById('compareModal').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const lbOpen = document.getElementById('lightboxOverlay').classList.contains('active');
+            if (e.key === 'Escape') {
+                if (lbOpen) closeLightbox();
+                else closeModals();
+            } else if (lbOpen && e.key === 'ArrowRight') {
+                stepLightbox(-1);
+            } else if (lbOpen && e.key === 'ArrowLeft') {
+                stepLightbox(1);
+            }
+        });
+
+        /* ====================================================
+           بارکردنی وێنە + نامەی ئامادەکراوی وەتسئەپ بۆ بەشی سپاردن
+        ==================================================== */
+        function compressSubmitImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 800;
+                        const scale = img.width > maxW ? (maxW / img.width) : 1;
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleSubmitImagesSelect(input) {
+            const newFiles = Array.from(input.files || []);
+            for (const f of newFiles) {
+                if (selectedSubmitImages.length >= 4) {
+                    showToast(t('toastMaxImgs'));
+                    break;
+                }
+                const compressed = await compressSubmitImage(f);
+                selectedSubmitImages.push(compressed);
+            }
+            input.value = '';
+            renderSubmitImagesPreview();
+        }
+
+        function removeSubmitImage(idx) {
+            selectedSubmitImages.splice(idx, 1);
+            renderSubmitImagesPreview();
+        }
+
+        function renderSubmitImagesPreview() {
+            const container = document.getElementById('reqImagesPreview');
+            container.innerHTML = selectedSubmitImages.map((src, i) => `
+                <div class="upload-thumb-item">
+                    <img src="${src}" alt="">
+                    <button type="button" class="upload-thumb-remove" onclick="removeSubmitImage(${i})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function submitClientProperty(e) {
+            e.preventDefault();
+            const owner = document.getElementById('reqOwnerName').value.trim();
+            const phone = document.getElementById('reqPhone').value.trim();
+            const city = document.getElementById('reqCity').value;
+            const title = document.getElementById('reqTitle').value.trim();
+            const type = document.getElementById('reqType').value;
+            const price = parseFloat(document.getElementById('reqPrice').value);
+            const imgsCopy = [...selectedSubmitImages];
+
+            const newReq = {
+                owner, phone, city, title, type, price,
+                images: imgsCopy,
+                date: getTodayISO()
+            };
+
+            const clientRequests = JSON.parse(localStorage.getItem('vip_glass_estate_reqs')) || [];
+            clientRequests.unshift(newReq);
+            try {
+                localStorage.setItem('vip_glass_estate_reqs', JSON.stringify(clientRequests));
+            } catch (err) {
+                newReq.images = imgsCopy.slice(0, 1);
+                clientRequests[0] = newReq;
+                localStorage.setItem('vip_glass_estate_reqs', JSON.stringify(clientRequests));
+            }
+
+            const waPlainText = currentLang === 'ar'
+                ? `السلام عليكم، أرغب بعرض عقاري في مكتب العقارات الزجاجية VIP:\n\n` +
+                  `🏠 العقار: ${title}\n` +
+                  `📍 المدينة: ${translateValue(city)}\n` +
+                  `💼 المعاملة: ${translateValue(type)}\n` +
+                  `💰 السعر المطلوب: $${Number(price).toLocaleString()}\n` +
+                  `👤 اسم المالك: ${owner}\n` +
+                  `📞 رقم الهاتف: ${phone}\n` +
+                  `🖼️ عدد الصور المرفوعة: ${imgsCopy.length}\n` +
+                  `📅 التاريخ: ${newReq.date}`
+                : `سڵاو، دەمەوێت موڵکەکەم لە نووسینگەی عقاراتی شوشەیی VIP دابنێم:\n\n` +
+                  `🏠 موڵک: ${title}\n` +
+                  `📍 شار: ${city}\n` +
+                  `💼 جۆری مامەڵە: ${type}\n` +
+                  `💰 نرخی داواکراو: $${Number(price).toLocaleString()}\n` +
+                  `👤 ناوی خاوەن موڵک: ${owner}\n` +
+                  `📞 ژمارەی مۆبایل: ${phone}\n` +
+                  `🖼️ ژمارەی وێنەی نێردراو: ${imgsCopy.length}\n` +
+                  `📅 بەروار: ${newReq.date}`;
+
+            const waUrl = `https://wa.me/${officePhone}?text=${encodeURIComponent(waPlainText)}`;
+
+            document.getElementById('waPreparedTextPreview').innerText = waPlainText;
+            document.getElementById('submitWaLinkBtn').href = waUrl;
+            const readyBox = document.getElementById('submitWaReadyBox');
+            readyBox.classList.add('show');
+
+            document.getElementById('clientSubmitForm').reset();
+            selectedSubmitImages = [];
+            renderSubmitImagesPreview();
+            showToast(t('toastSubmitOk'));
+            readyBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            window.open(waUrl, '_blank');
+        }
+
+        function submitCustomBudgetRequest(e) {
+            e.preventDefault();
+            const customReqs = JSON.parse(localStorage.getItem('vip_glass_estate_custom_reqs')) || [];
+            customReqs.unshift({
+                id: Date.now(),
+                name: document.getElementById('custName').value,
+                phone: document.getElementById('custPhone').value,
+                dealType: document.getElementById('custDealType').value,
+                category: document.getElementById('custCategory').value,
+                location: document.getElementById('custLocation').value,
+                budget: parseFloat(document.getElementById('custBudget').value),
+                notes: document.getElementById('custNotes').value,
+                date: getTodayISO()
+            });
+            localStorage.setItem('vip_glass_estate_custom_reqs', JSON.stringify(customReqs));
+            document.getElementById('customBudgetForm').reset();
+            showToast(t('toastCustomOk'));
+        }
+
+        window.addEventListener('storage', () => {
+            loadPublicData();
+            renderProperties();
+        });
+
+        window.onload = () => {
+            loadPublicData();
+            setLanguage(currentLang);
+            setTimeout(startEntranceAnimation, 950);
+        };
+    </script>
+</body>
+</html>

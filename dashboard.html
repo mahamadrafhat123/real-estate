@@ -93,13 +93,13 @@
         }
 
         .dash-tabs-bar {
-            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; padding: 8px;
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; padding: 8px;
             border-radius: 16px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .dash-tab-btn {
-            flex: 1; min-width: 155px; padding: 11px 16px; border-radius: 12px; border: 1px solid transparent;
-            background: transparent; color: #cbd5e1; font-weight: 700; font-size: 0.9rem; cursor: pointer;
-            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
+            background: transparent; color: #cbd5e1; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 7px; text-align: center;
         }
         .dash-tab-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
         .dash-tab-btn.active {
@@ -259,20 +259,76 @@
 
         html { max-width: 100%; overflow-x: clip; }
 
+        /* تۆڕی تەنیشت یەکتری بۆ ناو بەشەکانی Dashboard */
+        .requests-side-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            align-items: start;
+        }
+
+        .req-panel-card {
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            min-width: 0;
+        }
+
+        .contracts-side-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .side-panel-card {
+            min-width: 0;
+        }
+
+        .side-scroll-hint {
+            display: none;
+            font-size: 0.78rem;
+            color: #7dd3fc;
+            background: rgba(0, 210, 255, 0.08);
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            padding: 7px 12px;
+            border-radius: 11px;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+
         /* ====================================================
-           ڕێکخستنی تەواو و فراوان بۆ Dashboard لەسەر مۆبایل
+           ڕێکخستنی Dashboard لەسەر تابلێت و مۆبایل — هەموو بەشەکان لە تەنیشت یەکتری
         ==================================================== */
+        @media (max-width: 1100px) {
+            .contracts-side-grid {
+                grid-template-columns: minmax(340px, 1.3fr) minmax(280px, 1fr) minmax(280px, 1fr);
+                overflow-x: auto;
+                padding-bottom: 10px;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+            }
+            .contracts-side-grid > * {
+                scroll-snap-align: start;
+            }
+            .side-scroll-hint {
+                display: block;
+            }
+        }
+
         @media (max-width: 960px) {
             .dash-shell {
-                padding: 14px 12px 50px;
+                padding: 12px 10px 50px;
             }
 
             .dash-header {
                 flex-direction: column;
                 align-items: stretch;
-                padding: 18px 16px;
-                gap: 16px;
-                margin-bottom: 18px;
+                padding: 15px 14px;
+                gap: 12px;
+                margin-bottom: 16px;
             }
 
             .dash-brand {
@@ -280,109 +336,199 @@
             }
 
             .dash-brand h1 {
-                font-size: 1.18rem;
+                font-size: 1.12rem;
             }
 
+            /* دوگمەکانی سەرەوەی Dashboard لە یەک ڕیز و لە تەنیشت یەکتری */
             .header-actions {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 7px;
                 width: 100%;
             }
 
             .phone-chip-hdr {
-                grid-column: 1 / -1;
                 justify-content: center;
-                padding: 10px 14px;
+                padding: 9px 6px;
+                font-size: 0.74rem;
+                gap: 4px;
             }
 
             .btn-hdr {
                 justify-content: center;
-                padding: 11px 12px;
+                padding: 9px 6px;
                 width: 100%;
+                font-size: 0.76rem;
+                gap: 5px;
             }
 
             .dash-container {
-                padding: 18px 14px;
+                padding: 16px 12px;
                 border-radius: 20px;
             }
 
+            /* هەر چوار بەشی سەرەکی Dashboard لە یەک ڕیز و لە تەنیشت یەکتری */
             .dash-tabs-bar {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-                padding: 8px;
-                margin-bottom: 20px;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px;
+                padding: 6px;
+                margin-bottom: 18px;
             }
 
             .dash-tab-btn {
-                min-width: 0;
-                padding: 11px 10px;
-                font-size: 0.82rem;
+                flex-direction: column;
+                gap: 4px;
+                padding: 9px 4px;
+                font-size: 0.70rem;
+                line-height: 1.25;
+                position: relative;
+            }
+
+            .dash-tab-btn i {
+                font-size: 1rem;
+            }
+
+            .dash-tab-badge {
+                position: absolute;
+                top: 4px;
+                left: 4px;
+                font-size: 0.64rem;
+                padding: 1px 5px;
             }
 
             .month-filter-bar {
-                flex-direction: column;
-                align-items: stretch;
-                padding: 16px;
-                gap: 12px;
-            }
-
-            .month-filter-bar > div:last-child {
-                display: flex;
-                flex-direction: column;
-                align-items: stretch !important;
-                gap: 8px !important;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 13px 14px;
+                gap: 10px;
             }
 
             .month-picker-input {
-                width: 100%;
-                padding: 10px 14px;
+                padding: 8px 10px;
+                font-size: 0.82rem;
             }
 
+            /* کارتی ئامارەکان دوو دوو لە تەنیشت یەکتری */
             .kpi-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+
+            .kpi-card {
+                padding: 13px 11px;
+                border-radius: 15px;
+            }
+
+            .kpi-icon-box {
+                width: 34px;
+                height: 34px;
+                font-size: 0.95rem;
+                border-radius: 10px;
+            }
+
+            .kpi-value {
+                font-size: 1.45rem;
+            }
+
+            .kpi-label {
+                font-size: 0.76rem;
+            }
+
+            .kpi-sub {
+                font-size: 0.68rem;
+            }
+
+            /* بەشە ناوخۆییەکان لە تەنیشت یەکتری (Horizontal Side-by-Side) نەک لە بنی یەکتری */
+            .side-by-side-row {
+                overflow-x: auto;
+                padding-bottom: 12px;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .side-by-side-row::-webkit-scrollbar {
+                height: 6px;
+            }
+
+            .side-by-side-row::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.06);
+                border-radius: 10px;
+            }
+
+            .side-by-side-row::-webkit-scrollbar-thumb {
+                background: linear-gradient(90deg, #00d2ff, #f43f5e);
+                border-radius: 10px;
+            }
+
+            .analytics-split {
+                grid-template-columns: repeat(2, minmax(305px, 1fr));
                 gap: 14px;
             }
 
-            .admin-grid,
-            .analytics-split,
-            .settings-grid {
-                grid-template-columns: 1fr;
-                gap: 22px;
+            .analytics-split > * {
+                scroll-snap-align: start;
+            }
+
+            .admin-grid {
+                grid-template-columns: minmax(320px, 1fr) minmax(360px, 1fr);
+                gap: 14px;
+                align-items: start;
+            }
+
+            .admin-grid > * {
+                scroll-snap-align: start;
             }
 
             .admin-form {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                padding: 14px;
+                border-radius: 16px;
+                background: rgba(15, 23, 42, 0.45);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .requests-side-grid {
+                grid-template-columns: repeat(4, minmax(305px, 1fr));
                 gap: 14px;
             }
 
+            .requests-side-grid > * {
+                scroll-snap-align: start;
+            }
+
+            .contracts-side-grid {
+                grid-template-columns: minmax(325px, 1fr) minmax(280px, 1fr) minmax(280px, 1fr);
+                gap: 14px;
+            }
+
+            .contract-creator-box {
+                padding: 16px 13px;
+            }
+
+            .contract-creator-box .grid-filters {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
             .chart-card {
-                padding: 16px;
-                overflow-x: auto;
+                padding: 15px;
             }
 
             .chart-bars-area {
-                min-width: 300px;
-                padding-top: 26px;
+                min-width: 260px;
+                padding-top: 24px;
             }
 
-            /* خشتەکان بەبێ پەستێنران و پێکدادانی خانەکان */
             .admin-table-wrap {
                 -webkit-overflow-scrolling: touch;
             }
 
             .admin-table-wrap table {
-                min-width: 620px;
-            }
-
-            .contract-creator-box {
-                padding: 18px 14px;
-            }
-
-            .contract-creator-box .grid-filters {
-                grid-template-columns: 1fr;
-                gap: 14px;
+                min-width: 500px;
             }
 
             .req-preview-card {
@@ -398,8 +544,15 @@
         }
 
         @media (max-width: 400px) {
-            .dash-tabs-bar {
-                grid-template-columns: 1fr;
+            .dash-tab-btn {
+                font-size: 0.63rem;
+                padding: 8px 2px;
+            }
+            .phone-chip-hdr {
+                font-size: 0.66rem;
+            }
+            .btn-hdr {
+                font-size: 0.70rem;
             }
         }
     </style>
@@ -523,7 +676,8 @@
                     </div>
                 </div>
 
-                <div class="analytics-split">
+                <div class="side-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> هێڵکاری و خشتەی فرۆشتن لە تەنیشت یەکتریدان — بەرەو لا ڕابکێشە</div>
+                <div class="analytics-split side-by-side-row">
                     <div class="chart-card">
                         <h4 style="color:#f8fafc; font-size:0.98rem;"><i class="fa-solid fa-chart-column" style="color:#00d2ff;"></i> بەراوردی ٦ مانگی ڕابردوو</h4>
                         <div class="chart-bars-area" id="sixMonthChart"></div>
@@ -549,7 +703,8 @@
 
             <!-- تابی ٢: بەڕێوەبردنی خانووەکان -->
             <div id="dash-manage" class="dash-pane">
-                <div class="admin-grid">
+                <div class="side-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> فۆڕمی زیادکردن و لیستی خانووەکان لە تەنیشت یەکتریدان — بەرەو لا ڕابکێشە</div>
+                <div class="admin-grid side-by-side-row">
                     <form id="addPropertyForm" class="admin-form" onsubmit="saveProperty(event)">
                         <input type="hidden" id="editPropId">
                         <div class="input-group full-width">
@@ -679,56 +834,69 @@
                 </div>
             </div>
 
-            <!-- تابی ٣: حجزەکان و هەموو داواکارییەکان -->
+            <!-- تابی ٣: حجزەکان و هەموو داواکارییەکان (بەشەکان لە تەنیشت یەکتری) -->
             <div id="dash-requests" class="dash-pane">
-                <!-- ١. سپاردنی موڵک بە وێنەوە (لە سەرەوە دانراوە بۆ بینینی خێرا) -->
-                <h4 style="margin-bottom: 10px; color: var(--color-submit);"><i class="fa-solid fa-hand-holding-dollar"></i> سپاردنی موڵک لەلایەن هاوڵاتیانەوە (کلیک لە وێنەکان بکە بۆ بینینی تەواو، یان ✓ بۆ بڵاوکردنەوە)</h4>
-                <div class="admin-table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>بەروار و شار</th><th>خاوەن موڵک و مۆبایل</th><th>موڵک و نرخ</th><th>وێنە بارکراوەکان</th><th>کردار</th></tr>
-                        </thead>
-                        <tbody id="requestsTableBody"></tbody>
-                    </table>
-                </div>
+                <div class="side-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> بەشەکان لە تەنیشت یەکتریدان — بەرەو لا ڕابکێشە بۆ بینینی هەموویان</div>
+                <div class="requests-side-grid side-by-side-row">
+                    <!-- ١. سپاردنی موڵک بە وێنەوە -->
+                    <div class="req-panel-card" style="border-top: 3px solid var(--color-submit);">
+                        <h4 style="margin-bottom: 12px; color: var(--color-submit); font-size:0.95rem;"><i class="fa-solid fa-hand-holding-dollar"></i> سپاردنی موڵک لەلایەن هاوڵاتیانەوە</h4>
+                        <div class="admin-table-wrap" style="margin-bottom:0;">
+                            <table>
+                                <thead>
+                                    <tr><th>بەروار و شار</th><th>خاوەن موڵک</th><th>موڵک و نرخ</th><th>وێنەکان</th><th>کردار</th></tr>
+                                </thead>
+                                <tbody id="requestsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                <!-- ٢. حجزکردنی کاتی سەردان -->
-                <h4 style="margin-bottom: 10px; color: #38bdf8;"><i class="fa-solid fa-calendar-check"></i> حجزکردنی کاتی سەردانکردن (Visit Bookings)</h4>
-                <div class="admin-table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>موڵک</th><th>ناوی سەردانکەر</th><th>مۆبایل</th><th>کاتی سەردان</th><th>کردار</th></tr>
-                        </thead>
-                        <tbody id="visitsTableBody"></tbody>
-                    </table>
-                </div>
+                    <!-- ٢. حجزکردنی کاتی سەردان -->
+                    <div class="req-panel-card" style="border-top: 3px solid #38bdf8;">
+                        <h4 style="margin-bottom: 12px; color: #38bdf8; font-size:0.95rem;"><i class="fa-solid fa-calendar-check"></i> حجزکردنی کاتی سەردانکردن (Visit Bookings)</h4>
+                        <div class="admin-table-wrap" style="margin-bottom:0;">
+                            <table>
+                                <thead>
+                                    <tr><th>موڵک</th><th>سەردانکەر</th><th>مۆبایل</th><th>کاتی سەردان</th><th>کردار</th></tr>
+                                </thead>
+                                <tbody id="visitsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                <!-- ٣. داواکاری تایبەت بە بودجە -->
-                <h4 style="margin-bottom: 10px; color: #c084fc;"><i class="fa-solid fa-bullseye"></i> داواکاری تایبەت بە بودجەی کڕیاران</h4>
-                <div class="admin-table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>بەروار</th><th>کڕیار و مۆبایل</th><th>داواکاری و گەڕەک</th><th>بودجە</th><th>تێبینی</th><th>کردار</th></tr>
-                        </thead>
-                        <tbody id="customReqsTableBody"></tbody>
-                    </table>
-                </div>
+                    <!-- ٣. داواکاری تایبەت بە بودجە -->
+                    <div class="req-panel-card" style="border-top: 3px solid #c084fc;">
+                        <h4 style="margin-bottom: 12px; color: #c084fc; font-size:0.95rem;"><i class="fa-solid fa-bullseye"></i> داواکاری تایبەت بە بودجەی کڕیاران</h4>
+                        <div class="admin-table-wrap" style="margin-bottom:0;">
+                            <table>
+                                <thead>
+                                    <tr><th>بەروار</th><th>کڕیار</th><th>داواکاری و گەڕەک</th><th>بودجە</th><th>تێبینی</th><th>کردار</th></tr>
+                                </thead>
+                                <tbody id="customReqsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                <!-- ٤. کلیکەکانی داواکردن لە وەتسئەپ -->
-                <h4 style="margin-bottom: 10px; color: #34d399;"><i class="fa-brands fa-whatsapp"></i> داواکاری خێرای وەتسئەپ لەسەر خانووەکان</h4>
-                <div class="admin-table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>کۆد</th><th>ناونیشانی موڵک</th><th>نرخ</th><th>بەروار و کات</th><th>سڕینەوە</th></tr>
-                        </thead>
-                        <tbody id="inquiriesTableBody"></tbody>
-                    </table>
+                    <!-- ٤. کلیکەکانی داواکردن لە وەتسئەپ -->
+                    <div class="req-panel-card" style="border-top: 3px solid #34d399;">
+                        <h4 style="margin-bottom: 12px; color: #34d399; font-size:0.95rem;"><i class="fa-brands fa-whatsapp"></i> داواکاری خێرای وەتسئەپ لەسەر خانووەکان</h4>
+                        <div class="admin-table-wrap" style="margin-bottom:0;">
+                            <table>
+                                <thead>
+                                    <tr><th>کۆد</th><th>ناونیشانی موڵک</th><th>نرخ</th><th>بەروار و کات</th><th>سڕینەوە</th></tr>
+                                </thead>
+                                <tbody id="inquiriesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- تابی ٤: گرێبەست و ڕێکخستن + باکئەپ -->
+            <!-- تابی ٤: گرێبەست و ڕێکخستن + باکئەپ (بەشەکان لە تەنیشت یەکتری) -->
             <div id="dash-contracts" class="dash-pane">
-                <div id="contractSectionBox" class="contract-creator-box">
+                <div class="side-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> گرێبەست، ڕێکخستن و باکئەپ لە تەنیشت یەکتریدان — بەرەو لا ڕابکێشە</div>
+                <div class="contracts-side-grid side-by-side-row">
+                <div id="contractSectionBox" class="contract-creator-box" style="margin-bottom:0;">
                     <div class="section-header">
                         <div style="font-size:1.15rem; font-weight:800; color: var(--color-contract); display:flex; align-items:center; gap:10px;">
                             <i class="fa-solid fa-file-contract"></i>
@@ -787,29 +955,28 @@
                     </form>
                 </div>
 
-                <div class="settings-grid">
-                    <div class="glass-panel" style="padding:20px; border-radius:16px;">
-                        <h4 style="margin-bottom:14px; font-size:0.98rem; color:#fda4af;"><i class="fa-solid fa-gear"></i> گۆڕینی پاسۆردی Dashboard و وەتسئەپ</h4>
-                        <div class="grid-filters" style="grid-template-columns: 1fr;">
-                            <input type="text" id="newAdminPass" class="glass-input" placeholder="پاسۆردی نوێ بنووسە">
-                            <input type="text" id="officeWhatsapp" class="glass-input" value="9647517283166" placeholder="وەتسئەپ: 9647517283166">
-                            <button onclick="saveAdminSettings()" class="btn-hdr" style="background:var(--color-props); color:#0b1120; justify-content:center; padding:11px 22px;">پاشەکەوتکردن</button>
-                        </div>
+                <div class="glass-panel side-panel-card" style="padding:20px; border-radius:18px; border-top:3px solid #f43f5e;">
+                    <h4 style="margin-bottom:14px; font-size:0.98rem; color:#fda4af;"><i class="fa-solid fa-gear"></i> گۆڕینی پاسۆردی Dashboard و وەتسئەپ</h4>
+                    <div class="grid-filters" style="grid-template-columns: 1fr;">
+                        <input type="text" id="newAdminPass" class="glass-input" placeholder="پاسۆردی نوێ بنووسە">
+                        <input type="text" id="officeWhatsapp" class="glass-input" value="9647517283166" placeholder="وەتسئەپ: 9647517283166">
+                        <button onclick="saveAdminSettings()" class="btn-hdr" style="background:var(--color-props); color:#0b1120; justify-content:center; padding:11px 22px;">پاشەکەوتکردن</button>
                     </div>
+                </div>
 
-                    <div class="glass-panel" style="padding:20px; border-radius:16px;">
-                        <h4 style="margin-bottom:10px; font-size:0.98rem; color:#38bdf8;"><i class="fa-solid fa-database"></i> باکئەپ و گەڕاندنەوەی داتاکان (JSON)</h4>
-                        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:14px;">هەموو خانووەکان، حجزەکان و داواکارییەکان وەک فایلی JSON دابگرە بۆ پاراستن یان گواستنەوە بۆ کۆمپیوتەرێکی تر.</p>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button onclick="exportBackupJSON()" class="btn-hdr" style="flex:1; justify-content:center; background:rgba(0,210,255,0.18); border-color:#00d2ff; color:#7dd3fc;">
-                                <i class="fa-solid fa-download"></i> داگرتنی باکئەپ
-                            </button>
-                            <label class="btn-hdr" style="flex:1; justify-content:center; background:rgba(168,85,247,0.18); border-color:#a855f7; color:#d8b4fe;">
-                                <i class="fa-solid fa-upload"></i> گەڕاندنەوەی باکئەپ
-                                <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(this)">
-                            </label>
-                        </div>
+                <div class="glass-panel side-panel-card" style="padding:20px; border-radius:18px; border-top:3px solid #00d2ff;">
+                    <h4 style="margin-bottom:10px; font-size:0.98rem; color:#38bdf8;"><i class="fa-solid fa-database"></i> باکئەپ و گەڕاندنەوەی داتاکان (JSON)</h4>
+                    <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:14px;">هەموو خانووەکان، حجزەکان و داواکارییەکان وەک فایلی JSON دابگرە بۆ پاراستن یان گواستنەوە بۆ کۆمپیوتەرێکی تر.</p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button onclick="exportBackupJSON()" class="btn-hdr" style="flex:1; justify-content:center; background:rgba(0,210,255,0.18); border-color:#00d2ff; color:#7dd3fc;">
+                            <i class="fa-solid fa-download"></i> داگرتنی باکئەپ
+                        </button>
+                        <label class="btn-hdr" style="flex:1; justify-content:center; background:rgba(168,85,247,0.18); border-color:#a855f7; color:#d8b4fe;">
+                            <i class="fa-solid fa-upload"></i> گەڕاندنەوەی باکئەپ
+                            <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(this)">
+                        </label>
                     </div>
+                </div>
                 </div>
             </div>
         </section>
